@@ -37,6 +37,8 @@ void buzzer_begin()
 
 void buzzer_play(Sound s)
 {
+    if (s == SND_ENEMY && cur == SND_METEOR)
+        return; // 운석 우선
     cur = s;
     step = 0;
 }
@@ -53,6 +55,14 @@ void buzzer_tick()
             toneOn(2400);
         else
             toneOff();
+        break;
+
+    case SND_ENEMY:
+        // 500 -> 1450Hz 로 올라가는 소리 2번 (각 400ms)
+        if (step >= 40)
+            cur = SND_NONE;
+        else
+            toneOn(500 + (step % 20) * 50);
         break;
 
     default:

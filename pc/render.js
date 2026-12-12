@@ -22,9 +22,10 @@ const R = {
   },
 
   // 상대 위치 (칸 단위) + 다가온 정도 p (0 멀리 ~ 1 도착) -> 화면 좌표, 크기
+  //   멀리 있어도 어느 칸인지 알아보도록 위치는 조금만 가운데로 모은다 (s = 0.7 ~ 1)
   project(G, x, y, p) {
-    const s = 0.3 + 0.7 * p * p;
-    return { X: G.cx + x * G.cell * s, Y: G.cy - y * G.cell * s, r: G.cell * (0.06 + 0.36 * p * p) };
+    const s = 0.7 + 0.3 * p;
+    return { X: G.cx + x * G.cell * s, Y: G.cy - y * G.cell * s, r: G.cell * (0.08 + 0.34 * p * p), s };
   },
 
   draw(ctx, W, H, S, now) {

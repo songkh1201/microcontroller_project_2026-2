@@ -18,6 +18,10 @@
 
 static bool streamOn = true; // 상태 줄을 계속 보낼지
 
+// 서보 : 적이 1.5칸 옆에 있으면 가운데에서 60도 돌림. 화살표가 반대로 가면 DIR 을 -1 로
+const int16_t SERVO_SWING = 60;
+const int8_t SERVO_DIR = -1; // 서보는 각도가 커질수록 반시계(왼쪽)로 돈다
+
 // PC 에서 온 명령 (protocol.cpp 가 부른다)
 ProtoErr proto_onCommand(const char *cmd, const char *arg)
 {
@@ -74,8 +78,19 @@ static void onTick()
     if (playing)
     {
         game_movePlayer(dx, dy);
+        game_guns(k.fireL, k.fireR);
         game_step(TICK_MS * g.speed);
     }
+
+    // 서보 화살표 : 적이 있는 쪽 (좌우만). 적이 없으면 가운데
+    int16_t ex;
+    if (playing && game_enemyX(&ex))
+    {
+        ex = constrain(ex, -1500, 1500);
+        timer1_setServo((uint8_t)(90 + (int32_t)ex * SERVO_SWING * SERVO_DIR / 1500));
+    }
+    else
+        timer1_setServo(90);
 
     outputs_setYellow(playing && k.left, playing && k.right);
     outputs_setHp(g.hp);

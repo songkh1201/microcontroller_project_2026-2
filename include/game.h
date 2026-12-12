@@ -16,6 +16,21 @@ const uint16_t METEOR_MS = 5000;
 const uint8_t METEOR_DAMAGE = 2;
 const int16_t HIT_HALF = 500;
 
+// 적 : 체력 = 난이도 x 2, 초당 0.6칸으로 떠다님, 쓰러뜨리면 3초 뒤 새 적
+const uint8_t ENEMY_HP_PER_DIFF = 2;
+const int16_t ENEMY_SPEED = 600; // 1초에 (1000 = 1칸)
+const int16_t ENEMY_HALF_W = 450; // 적 몸통 폭의 절반
+const int32_t ENEMY_RESPAWN_MS = 3000;
+
+// 적 총알 : 쏜 순간 내 위치로 1.5초, 맞으면 HP -1
+const uint16_t ESHOT_MS = 1500;
+const uint8_t ESHOT_DAMAGE = 1;
+
+// 내 총 : 중심에서 좌우 0.3칸, 총알 0.4초, 누르고 있으면 0.5초마다
+const int16_t GUN_OFFSET = 300;
+const uint16_t SHOT_MS = 400;
+const int16_t FIRE_REPEAT_MS = 500;
+
 enum GameState : uint8_t
 {
     ST_READY, // 난이도 고르는 중
@@ -49,6 +64,12 @@ void game_reset();
 
 // 게임 세계를 dtMs 만큼 진행 (배속이면 2배 시간)
 void game_step(uint16_t dtMs);
+
+// 총 버튼 상태 (20ms 마다). 누르는 순간 1발, 누르고 있으면 0.5초마다 1발
+void game_guns(bool left, bool right);
+
+// 적이 있으면 x 위치를 알려주고 true (서보 화살표용)
+bool game_enemyX(int16_t *x);
 
 // 다가오는 운석이 있는지 (경고 LED 용)
 bool game_meteorActive();
