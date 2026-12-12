@@ -94,6 +94,7 @@ static void onTick()
 
     outputs_setYellow(playing && k.left, playing && k.right);
     outputs_setHp(g.hp);
+    outputs_meteorWarning(playing && game_meteorActive());
     buzzer_tick();
 
     // 60ms 마다 PC 로 상태 보내기

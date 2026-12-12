@@ -5,6 +5,10 @@
     핀 -> 330Ω -> LED 양극, LED 음극 -> GND  (HIGH = 켜짐)
     핀 하나에 LED 2개 (각자 저항) -> 약 9mA x 2 = 18mA
 
+  릴레이 (1채널) : D10, 점퍼 H (HIGH = 켜짐)
+    COM <- 어댑터 5V,  NO -> 빨간 LED 2개 (각 220Ω) -> GND
+    운석이 다가오는 동안 240ms 마다 붙였다 떼서 두 LED 가 함께 깜빡인다 (방향은 알려주지 않음).
+
   NeoPixel Ring 16 (GRBW) : D6
     HP 1칸 = LED 1개.  4 이하 빨강, 8 이하 노랑, 그 이상 초록.
     show() 는 약 0.6ms 동안 인터럽트를 막으므로 HP 가 바뀔 때만 부른다.
@@ -25,6 +29,9 @@ void outputs_begin()
     pinMode(PIN_LED_YL, OUTPUT);
     pinMode(PIN_LED_YR, OUTPUT);
     outputs_setYellow(false, false);
+
+    pinMode(PIN_RELAY, OUTPUT);
+    digitalWrite(PIN_RELAY, LOW);
 
     ring.begin();
     ring.setBrightness(RING_BRIGHTNESS);
@@ -55,4 +62,19 @@ void outputs_setHp(uint8_t hp)
     for (uint8_t i = 0; i < RING_COUNT; i++)
         ring.setPixelColor(i, i < hp ? color : 0);
     ring.show();
+}
+
+void outputs_meteorWarning(bool active)
+{
+    // 24틱 (480ms) 한 주기 : 앞 12틱 켜짐, 뒤 12틱 꺼짐 -> 약 2Hz.  운석이 나타나면 켜짐부터
+    static uint8_t phase = 0;
+    bool on = false;
+    if (active)
+    {
+        on = (phase < 12);
+        phase = (phase + 1) % 24;
+    }
+    else
+        phase = 0;
+    digitalWrite(PIN_RELAY, on ? HIGH : LOW);
 }
