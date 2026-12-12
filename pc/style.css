@@ -1,0 +1,62 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: "Pretendard", "Malgun Gothic", sans-serif;
+}
+
+#view {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+#bar {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 8px;
+  background: rgba(10, 20, 30, 0.55);
+  border-radius: 8px;
+  color: #dfe;
+  font-size: 13px;
+}
+
+#bar button {
+  font: inherit;
+  padding: 4px 10px;
+  border: 1px solid #6fa;
+  border-radius: 5px;
+  background: rgba(0, 40, 30, 0.6);
+  color: #dfe;
+  cursor: pointer;
+}
+
+#bar button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+#conn {
+  min-width: 110px;
+  text-align: center;
+}
+
+#log {
+  position: fixed;
+  left: 10px;
+  top: 10px;
+  width: 420px;
+  height: 45vh;
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.75);
+  color: #9fc;
+  font: 12px/1.35 Consolas, monospace;
+  border-radius: 6px;
+}

@@ -3,20 +3,55 @@
 
   구조
     ISR      : 버튼, 초음파 Echo, Timer1 틱 -> 깃발/값만 저장
-    loop()   : 틱이 쌓여 있으면 20ms 단위로 게임을 한 번씩 진행
+    loop()   : 받은 명령 처리, 틱이 쌓여 있으면 20ms 단위로 게임을 한 번씩 진행
 */
 #include <Arduino.h>
+#include <string.h>
 #include "pins.h"
 #include "timer1.h"
 #include "input.h"
 #include "outputs.h"
 #include "game.h"
 #include "sonar.h"
+#include "protocol.h"
+
+static bool streamOn = true; // 상태 줄을 계속 보낼지
+
+// PC 에서 온 명령 (protocol.cpp 가 부른다)
+ProtoErr proto_onCommand(const char *cmd, const char *arg)
+{
+    if (strcmp(cmd, "PING") == 0)
+    {
+        proto_send("PONG");
+        return ERR_REPLIED;
+    }
+    if (strcmp(cmd, "START") == 0)
+    {
+        if (g.state != ST_READY)
+            return ERR_STATE;
+        game_start();
+        return ERR_NONE;
+    }
+    if (strcmp(cmd, "RESET") == 0)
+    {
+        game_reset();
+        return ERR_NONE;
+    }
+    if (strcmp(cmd, "STREAM") == 0)
+    {
+        if (!arg || (strcmp(arg, "0") != 0 && strcmp(arg, "1") != 0))
+            return ERR_ARG;
+        streamOn = (arg[0] == '1');
+        return ERR_NONE;
+    }
+    return ERR_UNKNOWN;
+}
 
 // 20ms 마다 한 번
 static void onTick()
 {
     const Keys k = input_keys();
+    const bool playing = (g.state == ST_PLAY);
 
     // 좌우 이동 : 누르고 있는 동안만 움직이고, 떼면 멈춘다
     int16_t dx = 0;
@@ -24,18 +59,28 @@ static void onTick()
         dx -= MOVE_PER_TICK;
     if (k.right)
         dx += MOVE_PER_TICK;
+
     // 상하 이동 : 60ms (3틱) 마다 초음파 거리 변화만큼
     int16_t dy = 0;
-    static uint8_t sonarDiv = 0;
-    if (++sonarDiv >= 3)
+    static uint8_t div3 = 0;
+    const bool every3 = (++div3 >= 3);
+    if (every3)
     {
-        sonarDiv = 0;
+        div3 = 0;
         dy = sonar_toMove(sonar_cycle());
     }
 
-    game_movePlayer(dx, dy);
+    if (playing)
+        game_movePlayer(dx, dy);
 
-    outputs_setYellow(k.left, k.right);
+    outputs_setYellow(playing && k.left, playing && k.right);
+
+    // 60ms 마다 PC 로 상태 보내기
+    if (every3 && streamOn)
+    {
+        const uint8_t keys = (k.left ? 1 : 0) | (k.right ? 2 : 0) | (k.fireL ? 4 : 0) | (k.fireR ? 8 : 0);
+        game_sendFrames(keys);
+    }
 }
 
 void setup()
@@ -44,11 +89,13 @@ void setup()
     input_begin();
     sonar_begin();
     game_begin();
+    proto_begin();
     timer1_begin();
 }
 
 void loop()
 {
+    proto_poll();
     while (timer1_takeTick())
         onTick();
 }

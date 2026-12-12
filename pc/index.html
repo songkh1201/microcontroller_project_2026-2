@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Space Pad — 조종석</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="bar">
+  <button id="btnConnect">컨트롤러 연결</button>
+  <button id="btnStart" disabled>시작</button>
+  <button id="btnReset" disabled>재시작</button>
+  <span id="conn">연결 안 됨</span>
+  <button id="btnLog">통신 기록</button>
+</div>
+
+<pre id="log" hidden></pre>
+
+<script src="serial.js"></script>
+<script src="render.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
