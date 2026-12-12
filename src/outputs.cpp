@@ -9,6 +9,11 @@
     COM <- 어댑터 5V,  NO -> 빨간 LED 2개 (각 220Ω) -> GND
     운석이 다가오는 동안 240ms 마다 붙였다 떼서 두 LED 가 함께 깜빡인다 (방향은 알려주지 않음).
 
+  DC 모터 (TB6612FNG) : PWMA = D5 (Timer0 OC0B, analogWrite 약 980Hz)
+    STBY, AIN1 -> 5V 고정,  AIN2 -> GND 고정  (한 방향으로만 돈다)
+    HP 1~16 -> 듀티 30~100% (77~255) 를 16단계로.  HP 0 -> 정지
+    기어드 모터는 듀티가 너무 낮으면 돌지 않아서 30% 부터 시작한다.
+
   NeoPixel Ring 16 (GRBW) : D6
     HP 1칸 = LED 1개.  4 이하 빨강, 8 이하 노랑, 그 이상 초록.
     show() 는 약 0.6ms 동안 인터럽트를 막으므로 HP 가 바뀔 때만 부른다.
@@ -29,6 +34,9 @@ void outputs_begin()
     pinMode(PIN_LED_YL, OUTPUT);
     pinMode(PIN_LED_YR, OUTPUT);
     outputs_setYellow(false, false);
+
+    pinMode(PIN_MOTOR_PWM, OUTPUT);
+    analogWrite(PIN_MOTOR_PWM, 0);
 
     pinMode(PIN_RELAY, OUTPUT);
     digitalWrite(PIN_RELAY, LOW);
@@ -77,4 +85,18 @@ void outputs_meteorWarning(bool active)
     else
         phase = 0;
     digitalWrite(PIN_RELAY, on ? HIGH : LOW);
+}
+
+void outputs_setPropeller(uint8_t hp)
+{
+    const uint8_t DUTY_MIN = 77; // 30%
+    static int16_t shown = -1;
+    if (hp == shown)
+        return;
+    shown = hp;
+
+    uint8_t duty = 0;
+    if (hp > 0)
+        duty = DUTY_MIN + (uint16_t)(hp - 1) * (255 - DUTY_MIN) / (HP_MAX - 1);
+    analogWrite(PIN_MOTOR_PWM, duty);
 }
