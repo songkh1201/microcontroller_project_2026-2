@@ -161,6 +161,44 @@ R.radarDraw = (ctx, cx, cy, c, S, now) => {
   }
 };
 
+// 앞유리 얼룩 : 한 번만 만들어 두고 얼룩 값 (0~100) 만큼 진하게 덮는다
+const Smudge = {
+  canvas: null,
+  w: 0,
+  h: 0,
+  build(W, H) {
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const g = c.getContext("2d");
+    let seed = 11;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    g.fillStyle = "rgba(185,170,140,0.45)"; // 전체 뿌연 막
+    g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 70; i++) {
+      const x = rnd() * W, y = rnd() * H * 0.8, r = (0.04 + rnd() * 0.12) * Math.min(W, H);
+      const grad = g.createRadialGradient(x, y, 0, x, y, r);
+      const a = 0.25 + rnd() * 0.45;
+      grad.addColorStop(0, `rgba(110,95,70,${a})`);
+      grad.addColorStop(0.6, `rgba(140,125,95,${a * 0.5})`);
+      grad.addColorStop(1, "rgba(140,125,95,0)");
+      g.fillStyle = grad;
+      g.beginPath();
+      g.ellipse(x, y, r, r * (0.5 + rnd() * 0.6), rnd() * Math.PI, 0, Math.PI * 2);
+      g.fill();
+    }
+    this.canvas = c;
+    this.w = W;
+    this.h = H;
+  },
+  draw(ctx, G, k) {
+    if (!this.canvas || this.w !== G.W || this.h !== G.H) this.build(G.W, G.H);
+    ctx.globalAlpha = k;
+    ctx.drawImage(this.canvas, 0, 0);
+    ctx.globalAlpha = 1;
+  },
+};
+
 // 사건
 R.onEvent = (name, arg) => {
   const now = performance.now();
@@ -168,6 +206,8 @@ R.onEvent = (name, arg) => {
   if (name === "HIT") FX.flash = 1;
   if (name === "ENEMY") FX.banner = { text: "적기 출현", color: "#ff5a5a", until: now + 1500 };
   if (name === "EHIT") FX.enemyHit = 1;
+  if (name === "SMUDGE") FX.banner = { text: "앞유리가 더러워졌다! 입김을 불어 닦으세요", color: "#ffd27a", until: now + 2500 };
+  if (name === "CLEAN") FX.banner = { text: "깨끗해졌다! +20", color: "#7dffb0", until: now + 1500 };
   if (name === "SPEED")
     FX.banner = arg === "2"
       ? { text: "▶▶ 2배속", color: "#ffe27a", until: now + 1200 }
@@ -178,6 +218,16 @@ R.onEvent = (name, arg) => {
 // 앞유리 위 효과
 R.drawGlass = (ctx, G, S, now) => {
   FX.enemyHit = Math.max(0, FX.enemyHit - 0.06);
+  // 얼룩은 부드럽게 따라가게 (DHT22 는 2초마다 한 번만 바뀌므로)
+  FX.smudge = (FX.smudge || 0) + (S.smudge - (FX.smudge || 0)) * 0.05;
+  if (FX.smudge > 0.5) {
+    Smudge.draw(ctx, G, Math.min(1, FX.smudge / 100));
+    if (S.smudge > 0) {
+      ctx.font = `bold ${G.cell * 0.14}px "Malgun Gothic", sans-serif`;
+      ctx.fillStyle = "rgba(60,40,20,0.9)";
+      ctx.fillText(`얼룩 ${S.smudge}%  —  습도 센서에 입김을 부세요`, G.cx - G.cell * 1.5, G.cy - G.cell * 1.62); // 오른쪽 위 버튼과 겹치지 않게 왼쪽 정렬
+    }
+  }
   if (FX.flash > 0) {
     ctx.fillStyle = `rgba(255,30,20,${FX.flash * 0.35})`;
     ctx.fillRect(0, 0, G.W, G.H);

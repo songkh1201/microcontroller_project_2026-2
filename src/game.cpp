@@ -8,6 +8,7 @@
 #include "protocol.h"
 #include "buzzer.h"
 #include "timer1.h"
+#include "smudge.h"
 
 Game g;
 
@@ -274,7 +275,7 @@ void game_reset()
     g.state = ST_READY;
     g.hp = HP_MAX;
     g.score = 0;
-    g.smudge = 0;
+    smudge_reset();
     g.travelX = 0;
     g.travelY = 0;
     for (uint8_t i = 0; i < MAX_METEOR; i++)
@@ -313,6 +314,7 @@ void game_step(uint16_t dt)
     stepMeteors(dt);
     stepEnemy(dt);
     stepShots(dt);
+    smudge_step(dt);
 }
 
 void game_guns(bool left, bool right)

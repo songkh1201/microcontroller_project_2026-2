@@ -16,6 +16,7 @@
 #include "protocol.h"
 #include "buzzer.h"
 #include "pot.h"
+#include "smudge.h"
 
 static bool streamOn = true; // 상태 줄을 계속 보낼지
 
@@ -41,6 +42,13 @@ ProtoErr proto_onCommand(const char *cmd, const char *arg)
     if (strcmp(cmd, "RESET") == 0)
     {
         game_reset();
+        return ERR_NONE;
+    }
+    if (strcmp(cmd, "SMUDGE") == 0) // 시연용 : 얼룩 바로 만들기
+    {
+        if (g.state != ST_PLAY)
+            return ERR_STATE;
+        smudge_start();
         return ERR_NONE;
     }
     if (strcmp(cmd, "STREAM") == 0)
@@ -126,6 +134,7 @@ static void onTick()
     outputs_meteorWarning(playing && game_meteorActive());
     outputs_setPropeller(playing ? g.hp : 0); // 비행 중에만 돈다
     buzzer_tick();
+    smudge_tick();
 
     // 60ms 마다 PC 로 상태 보내기
     if (every3 && streamOn)
@@ -143,6 +152,7 @@ void setup()
     input_begin();
     sonar_begin();
     pot_begin();
+    smudge_begin();
     game_begin();
     proto_begin();
     timer1_begin();
