@@ -14,6 +14,7 @@
 #include "game.h"
 #include "sonar.h"
 #include "protocol.h"
+#include "buzzer.h"
 
 static bool streamOn = true; // 상태 줄을 계속 보낼지
 
@@ -71,9 +72,14 @@ static void onTick()
     }
 
     if (playing)
+    {
         game_movePlayer(dx, dy);
+        game_step(TICK_MS * g.speed);
+    }
 
     outputs_setYellow(playing && k.left, playing && k.right);
+    outputs_setHp(g.hp);
+    buzzer_tick();
 
     // 60ms 마다 PC 로 상태 보내기
     if (every3 && streamOn)
@@ -85,7 +91,9 @@ static void onTick()
 
 void setup()
 {
+    randomSeed(analogRead(A5) ^ micros()); // A5 는 비어 있어 값이 흔들림
     outputs_begin();
+    buzzer_begin();
     input_begin();
     sonar_begin();
     game_begin();

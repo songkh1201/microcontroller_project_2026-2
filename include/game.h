@@ -11,6 +11,11 @@ const int16_t MOVE_PER_TICK = 50;
 
 const uint8_t HP_MAX = 16;
 
+// 운석 : 5초 동안 다가오고, 도착 순간 내 칸 (가로세로 ±500) 이면 HP -2
+const uint16_t METEOR_MS = 5000;
+const uint8_t METEOR_DAMAGE = 2;
+const int16_t HIT_HALF = 500;
+
 enum GameState : uint8_t
 {
     ST_READY, // 난이도 고르는 중
@@ -41,6 +46,12 @@ void game_start();
 
 // 아무 상태 -> READY (처음 상태로)
 void game_reset();
+
+// 게임 세계를 dtMs 만큼 진행 (배속이면 2배 시간)
+void game_step(uint16_t dtMs);
+
+// 다가오는 운석이 있는지 (경고 LED 용)
+bool game_meteorActive();
 
 // 내 비행선을 (dx, dy) 만큼 움직인다 (= 세상을 반대로 민다)
 void game_movePlayer(int16_t dx, int16_t dy);

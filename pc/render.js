@@ -295,6 +295,12 @@ const R = {
         { text: "가변저항을 돌려 난이도를 고르세요", size: 0.14 },
         { text: "[시작] 또는 Enter", size: 0.14 },
       ]);
+    } else if (S.st === "G") {
+      this.panel(ctx, G, [
+        { text: "GAME OVER", size: 0.3, bold: true, color: "#ff6a5a" },
+        { text: `점수 ${S.score}`, size: 0.22, bold: true },
+        { text: "[재시작] 또는 R", size: 0.14 },
+      ]);
     }
   },
 };
