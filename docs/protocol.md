@@ -34,6 +34,8 @@ UNO 가 받는 한 줄은 `$` 와 `*HH` 를 포함해 40글자까지.
 |---|---|---|---|
 | `PING` | 없음 | 언제나 | `$PONG` |
 | `START` | 없음 | READY | `$OK,START` + `$E,START` |
+| `PAUSE` | 없음 | PLAY | `$OK,PAUSE` (게임 멈춤, 출력 장치 꺼짐) |
+| `RESUME` | 없음 | PAUSE | `$OK,RESUME` |
 | `RESET` | 없음 | 언제나 | `$OK,RESET` (READY 로) |
 | `SMUDGE` | 없음 | PLAY | `$OK,SMUDGE` + `$E,SMUDGE,100` (시연용: 얼룩 바로 만들기) |
 | `STREAM` | `0` 또는 `1` | 언제나 | `$OK,STREAM` (상태 줄 보내기 끄기/켜기) |

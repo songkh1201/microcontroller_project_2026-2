@@ -4,6 +4,11 @@
   구조
     ISR      : 버튼, 초음파 Echo, Timer1 틱 -> 깃발/값만 저장
     loop()   : 받은 명령 처리, 틱이 쌓여 있으면 20ms 단위로 게임을 한 번씩 진행
+
+  상태 (game.h)
+    READY --(START / 총 두 개)--> PLAY --(PAUSE)--> PAUSE --(RESUME)--> PLAY
+    PLAY --(HP 0)--> OVER --(RESET / 총 두 개)--> READY
+    RESET 명령은 어느 상태에서나 READY 로
 */
 #include <Arduino.h>
 #include <string.h>
@@ -37,6 +42,20 @@ ProtoErr proto_onCommand(const char *cmd, const char *arg)
         if (g.state != ST_READY)
             return ERR_STATE;
         game_start();
+        return ERR_NONE;
+    }
+    if (strcmp(cmd, "PAUSE") == 0)
+    {
+        if (g.state != ST_PLAY)
+            return ERR_STATE;
+        g.state = ST_PAUSE;
+        return ERR_NONE;
+    }
+    if (strcmp(cmd, "RESUME") == 0)
+    {
+        if (g.state != ST_PAUSE)
+            return ERR_STATE;
+        g.state = ST_PLAY;
         return ERR_NONE;
     }
     if (strcmp(cmd, "RESET") == 0)
@@ -88,11 +107,27 @@ static void readPot()
     }
 }
 
+// 총 버튼 두 개를 함께 누르면 : READY -> 시작, OVER -> READY
+static void checkBothFire(const Keys &k)
+{
+    static bool prevBoth = false;
+    const bool both = k.fireL && k.fireR;
+    if (both && !prevBoth)
+    {
+        if (g.state == ST_READY)
+            game_start();
+        else if (g.state == ST_OVER)
+            game_reset();
+    }
+    prevBoth = both;
+}
+
 // 20ms 마다 한 번
 static void onTick()
 {
     const Keys k = input_keys();
     readPot();
+    checkBothFire(k);
     const bool playing = (g.state == ST_PLAY);
 
     // 좌우 이동 : 누르고 있는 동안만 움직이고, 떼면 멈춘다

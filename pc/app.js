@@ -7,6 +7,17 @@ const S = {
   camX: 0, camY: 0,   // 이어 붙인 이동 거리 (칸)
   bank: 0, pitch: 0,  // 기울기 (화면 효과)
   objs: [],
+  lastRx: 0,          // 마지막으로 상태 줄을 받은 때
+  toast: null,        // { text, until } : 오류 알림
+};
+
+const ERR_TEXT = {
+  1: "체크섬이 맞지 않음",
+  2: "모르는 명령",
+  3: "인자가 잘못됨",
+  4: "지금 상태에서는 할 수 없음",
+  5: "줄이 너무 김",
+  6: "형식이 잘못됨",
 };
 
 const $ = (id) => document.getElementById(id);
@@ -32,6 +43,7 @@ function wrapDelta(now, prev) {
 function onState(f) {
   // S,상태,난이도,배속,HP,점수,얼룩,습도x10,버튼,이동X,이동Y
   if (f.length !== 11) return;
+  S.lastRx = performance.now();
   S.st = f[1];
   S.diff = +f[2];
   S.spd = +f[3];
@@ -60,6 +72,7 @@ Proto.onLine = (f) => {
   if (f[0] === "S") onState(f);
   else if (f[0] === "O") S.objs = parseObjects(f.slice(1));
   else if (f[0] === "E") onEvent(f[1], f[2]);
+  else if (f[0] === "ERR") S.toast = { text: `UNO 가 거절: ${f[2]} (${ERR_TEXT[f[1]] || "오류 " + f[1]})`, until: performance.now() + 2500 };
 };
 Proto.onBad = (raw, why) => log("!", `버림 (${why}): ${raw}`);
 Proto.onLog = log;
@@ -88,6 +101,8 @@ $("btnConnect").onclick = async () => {
     $("btnConnect").disabled = true;
     $("btnStart").disabled = false;
     $("btnReset").disabled = false;
+    $("btnPause").disabled = false;
+    $("btnSmudge").disabled = false;
     await Proto.send("PING");
   } catch (e) {
     log("!", "연결 실패: " + e.message);
@@ -95,11 +110,19 @@ $("btnConnect").onclick = async () => {
 };
 $("btnStart").onclick = () => Proto.send("START");
 $("btnReset").onclick = () => Proto.send("RESET");
+$("btnPause").onclick = () => togglePause();
+$("btnSmudge").onclick = () => Proto.send("SMUDGE");
+
+function togglePause() {
+  if (S.st === "P") Proto.send("PAUSE");
+  else if (S.st === "Z") Proto.send("RESUME");
+}
 $("btnLog").onclick = () => (logEl.hidden = !logEl.hidden);
 
 addEventListener("keydown", (e) => {
   if (e.key === "Enter") Proto.send("START");
   else if (e.key === "r" || e.key === "R") Proto.send("RESET");
+  else if (e.key === "p" || e.key === "P" || e.key === " ") togglePause();
 });
 
 // ── 화면 ─────────────────────────────────────────────
@@ -117,6 +140,8 @@ function frame(now) {
   S.pitch += ((S.pitchTarget || 0) - S.pitch) * 0.08;
   S.pitchTarget = (S.pitchTarget || 0) * 0.95;
 
+  $("btnPause").textContent = S.st === "Z" ? "계속" : "일시정지";
+  S.stale = Proto.port && S.connected && now - S.lastRx > 1000; // 1초 넘게 상태 줄이 없음
   $("conn").textContent = Proto.port
     ? `수신 ${Proto.stats.rx} · 버림 ${Proto.stats.bad} · 재전송 ${Proto.stats.retry}`
     : "연결 안 됨";

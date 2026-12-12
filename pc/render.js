@@ -296,14 +296,38 @@ const R = {
         { text: "SPACE PAD", size: 0.3, bold: true },
         { text: `난이도  ◀  ${S.diff}  ▶`, size: 0.24, bold: true, color: "#ffe27a" },
         { text: "가변저항을 돌려 난이도를 고르세요", size: 0.14 },
-        { text: "[시작] 또는 Enter", size: 0.14 },
+        { text: "총 버튼 두 개를 함께 누르거나 [시작] / Enter", size: 0.14 },
+      ]);
+    } else if (S.st === "Z") {
+      this.panel(ctx, G, [
+        { text: "일시정지", size: 0.3, bold: true, color: "#ffe27a" },
+        { text: "[계속] 또는 P / 스페이스", size: 0.15 },
       ]);
     } else if (S.st === "G") {
       this.panel(ctx, G, [
         { text: "GAME OVER", size: 0.3, bold: true, color: "#ff6a5a" },
         { text: `점수 ${S.score}`, size: 0.22, bold: true },
-        { text: "[재시작] 또는 R", size: 0.14 },
+        { text: "총 버튼 두 개를 함께 누르거나 [재시작] / R", size: 0.14 },
       ]);
+    }
+    if (S.stale) {
+      this.panel(ctx, G, [
+        { text: "신호 없음", size: 0.28, bold: true, color: "#ff8a6a" },
+        { text: "USB 케이블과 컨트롤러 전원을 확인하세요", size: 0.14 },
+      ]);
+    }
+    if (S.toast && performance.now() < S.toast.until) {
+      ctx.font = `${G.cell * 0.13}px "Malgun Gothic", sans-serif`;
+      ctx.textAlign = "center";
+      const w = ctx.measureText(S.toast.text).width + G.cell * 0.3;
+      ctx.fillStyle = "rgba(90,10,10,0.85)";
+      ctx.beginPath();
+      ctx.roundRect(G.cx - w / 2, G.H * 0.12, w, G.cell * 0.26, 8);
+      ctx.fill();
+      ctx.fillStyle = "#ffe";
+      ctx.textBaseline = "middle";
+      ctx.fillText(S.toast.text, G.cx, G.H * 0.12 + G.cell * 0.13);
+      ctx.textAlign = "left";
     }
   },
 };
