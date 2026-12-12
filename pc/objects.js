@@ -162,12 +162,16 @@ R.radarDraw = (ctx, cx, cy, c, S, now) => {
 };
 
 // 사건
-R.onEvent = (name) => {
+R.onEvent = (name, arg) => {
   const now = performance.now();
   if (name === "METEOR") FX.banner = { text: "⚠ 운석 접근", color: "#ff8a3a", until: now + 1500 };
   if (name === "HIT") FX.flash = 1;
   if (name === "ENEMY") FX.banner = { text: "적기 출현", color: "#ff5a5a", until: now + 1500 };
   if (name === "EHIT") FX.enemyHit = 1;
+  if (name === "SPEED")
+    FX.banner = arg === "2"
+      ? { text: "▶▶ 2배속", color: "#ffe27a", until: now + 1200 }
+      : { text: "▶ 1배속", color: "#cfe", until: now + 1200 };
   if (name === "EDOWN") FX.banner = { text: "격추! +100", color: "#7dffb0", until: now + 1500 };
 };
 

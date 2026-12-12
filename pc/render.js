@@ -221,7 +221,9 @@ const R = {
     }
     ctx.fillStyle = "#9fe";
     ctx.fillText(`난이도 ${S.diff}`, x + w * 0.05, y + h * 0.42);
+    ctx.fillStyle = S.spd === 2 ? "#ffe27a" : "#9fe";
     ctx.fillText(`배속 ${S.spd}×`, x + w * 0.55, y + h * 0.42);
+    ctx.fillStyle = "#9fe";
     ctx.fillText(`습도 ${S.hum < 0 ? "--" : (S.hum / 10).toFixed(1) + "%"}`, x + w * 0.05, y + h * 0.7);
   },
 

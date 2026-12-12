@@ -301,6 +301,7 @@ void game_begin()
 void game_start()
 {
     game_reset();
+    g.speed = 1; // 시작은 1배속, 가변저항이 절반을 넘으면 바로 2배속으로 바뀜
     g.state = ST_PLAY;
     proto_send("E,START");
 }

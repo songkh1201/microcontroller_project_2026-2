@@ -15,6 +15,7 @@
 #include "sonar.h"
 #include "protocol.h"
 #include "buzzer.h"
+#include "pot.h"
 
 static bool streamOn = true; // 상태 줄을 계속 보낼지
 
@@ -52,10 +53,38 @@ ProtoErr proto_onCommand(const char *cmd, const char *arg)
     return ERR_UNKNOWN;
 }
 
+// 가변저항 : 시작 전에는 난이도, 비행 중에는 배속
+static void readPot()
+{
+    const uint16_t v = pot_read();
+    if (g.state == ST_READY)
+    {
+        g.diff = 1 + (uint32_t)v * 5 / 1024; // 1~5
+    }
+    else if (g.state == ST_PLAY)
+    {
+        // 가운데 근처에서 1x/2x 가 왔다갔다 하지 않게 ±30 여유 (히스테리시스)
+        uint8_t sp = g.speed;
+        if (v >= 512 + 30)
+            sp = 2;
+        else if (v < 512 - 30)
+            sp = 1;
+        if (sp != g.speed)
+        {
+            g.speed = sp;
+            proto_start();
+            proto_put("E,SPEED,");
+            proto_putInt(sp);
+            proto_end();
+        }
+    }
+}
+
 // 20ms 마다 한 번
 static void onTick()
 {
     const Keys k = input_keys();
+    readPot();
     const bool playing = (g.state == ST_PLAY);
 
     // 좌우 이동 : 누르고 있는 동안만 움직이고, 떼면 멈춘다
@@ -113,6 +142,7 @@ void setup()
     buzzer_begin();
     input_begin();
     sonar_begin();
+    pot_begin();
     game_begin();
     proto_begin();
     timer1_begin();
