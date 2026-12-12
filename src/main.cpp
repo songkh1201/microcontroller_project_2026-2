@@ -11,6 +11,7 @@
 #include "input.h"
 #include "outputs.h"
 #include "game.h"
+#include "sonar.h"
 
 // 20ms 마다 한 번
 static void onTick()
@@ -23,7 +24,16 @@ static void onTick()
         dx -= MOVE_PER_TICK;
     if (k.right)
         dx += MOVE_PER_TICK;
-    game_movePlayer(dx, 0);
+    // 상하 이동 : 60ms (3틱) 마다 초음파 거리 변화만큼
+    int16_t dy = 0;
+    static uint8_t sonarDiv = 0;
+    if (++sonarDiv >= 3)
+    {
+        sonarDiv = 0;
+        dy = sonar_toMove(sonar_cycle());
+    }
+
+    game_movePlayer(dx, dy);
 
     outputs_setYellow(k.left, k.right);
 }
@@ -32,6 +42,7 @@ void setup()
 {
     outputs_begin();
     input_begin();
+    sonar_begin();
     game_begin();
     timer1_begin();
 }
