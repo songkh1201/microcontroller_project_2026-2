@@ -124,6 +124,7 @@ struct Enemy
     int16_t x, y;   // 나 기준 상대 위치 (내가 움직이면 같이 밀림)
     int16_t tx, ty; // 가려는 곳 (나 기준, 밀리지 않음 -> 적이 나를 따라온다)
     uint8_t hp, hpMax;
+    uint8_t tier; // 0~3 : 클수록 체력 많고 자주 쏨
     int32_t fireWait;
 };
 
@@ -144,6 +145,7 @@ struct EShot // 적 총알 : 쏜 순간 내가 있던 곳으로
 
 static Enemy en;
 static int32_t enemyWait; // 다음 적까지 남은 시간 (ms)
+static uint8_t kills;      // 이번 판에 격추한 적 수 -> 다음 적의 단계
 static Shot shots[MAX_SHOT];
 static EShot eshots[MAX_ESHOT];
 static int16_t fireCd[2]; // 총마다 다음 연사까지 남은 시간 (ms)
@@ -151,7 +153,7 @@ static bool firePrev[2];
 
 static int32_t enemyFireGap()
 {
-    return 3000L - g.diff * 300L + random(0, 800);
+    return (3000L - g.diff * 300L) * ENEMY_FIRE_PCT[en.tier] / 100 + random(0, 800);
 }
 
 static void spawnEnemy()
@@ -161,7 +163,8 @@ static void spawnEnemy()
     en.y = randomCell();
     en.tx = en.x;
     en.ty = en.y;
-    en.hpMax = g.diff * ENEMY_HP_PER_DIFF;
+    en.tier = kills < ENEMY_TIERS - 1 ? kills : ENEMY_TIERS - 1;
+    en.hpMax = g.diff * (ENEMY_HP_PER_DIFF + en.tier);
     en.hp = en.hpMax;
     en.fireWait = 1500;
     sendEvent("ENEMY", en.hp);
@@ -233,7 +236,9 @@ static void stepShots(uint16_t dt)
             if (en.hp == 0)
             {
                 en.on = false;
-                g.score += 100;
+                g.score += 100 * (en.tier + 1);
+                if (kills < 255)
+                    kills++;
                 enemyWait = ENEMY_RESPAWN_MS;
                 sendEvent("EDOWN", g.score);
             }
@@ -283,6 +288,7 @@ void game_reset()
     meteorWait = 3000; // 시작하고 3초 뒤 첫 운석
 
     en.on = false;
+    kills = 0;
     enemyWait = 2000; // 시작하고 2초 뒤 첫 적
     for (uint8_t i = 0; i < MAX_SHOT; i++)
         shots[i].on = false;
@@ -432,7 +438,7 @@ void game_sendFrames(uint8_t keys)
         proto_putChar(':');
         proto_putInt((int32_t)(METEOR_MS - met[i].left) * 100 / METEOR_MS);
     }
-    // 적 E:x:y:체력:최대체력
+    // 적 E:x:y:체력:최대체력:단계
     if (en.on)
     {
         putObj('E', en.x, en.y);
@@ -440,6 +446,8 @@ void game_sendFrames(uint8_t keys)
         proto_putInt(en.hp);
         proto_putChar(':');
         proto_putInt(en.hpMax);
+        proto_putChar(':');
+        proto_putInt(en.tier);
     }
     // 내 총알 B:x:y:진행%
     for (uint8_t i = 0; i < MAX_SHOT; i++)

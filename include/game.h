@@ -16,8 +16,14 @@ const uint16_t METEOR_MS = 5000;
 const uint8_t METEOR_DAMAGE = 2;
 const int16_t HIT_HALF = 500;
 
-// 적 : 체력 = 난이도 x 2, 초당 0.6칸으로 떠다님, 쓰러뜨리면 3초 뒤 새 적
+// 적 : 초당 0.6칸으로 떠다님, 쓰러뜨리면 3초 뒤 새 적
+//   단계 (tier) 0~3 : 격추할 때마다 다음 단계 적이 나옴 (3 단계부터는 계속 3)
+//   체력 = 난이도 x (2 + 단계)       예) 난이도 1 : 2, 3, 4, 5
+//   쏘는 간격 = 기본 간격 x 단계별 % 예) 100, 80, 65, 50 %
+//   점수 = 100 x (단계 + 1)
 const uint8_t ENEMY_HP_PER_DIFF = 2;
+const uint8_t ENEMY_TIERS = 4;
+const uint8_t ENEMY_FIRE_PCT[ENEMY_TIERS] = {100, 80, 65, 50};
 const int16_t ENEMY_SPEED = 600; // 1초에 (1000 = 1칸)
 const int16_t ENEMY_HALF_W = 450; // 적 몸통 폭의 절반
 const int32_t ENEMY_RESPAWN_MS = 3000;
