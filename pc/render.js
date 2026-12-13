@@ -1,23 +1,21 @@
 // 조종석 화면 그리기
-//   맑은 하늘 + 구름 바다, 얇은 옆 기둥, 아래쪽 계기판.  위쪽은 가리지 않는다.
+//   배경 (우주) 은 art/space.js 의 R.drawSky.  얇은 옆 기둥, 아래쪽 계기판.
 //   앞유리 가운데에 3 x 3 칸 (나는 항상 가운데 칸).
 
 const R = {
-  clouds: [],
   objDraw: {}, // 물체 종류별 그리기 함수 (M 운석, E 적, ...)
-
-  init() {
-    // 구름: 가로 0~1 (한 바퀴), 세로는 하늘 쪽 0~1, 깊이 0.3~1
-    let seed = 7;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < 14; i++) {
-      this.clouds.push({ x: rnd(), y: rnd(), d: 0.3 + rnd() * 0.7, w: 0.6 + rnd() * 0.8 });
-    }
-  },
 
   // 화면 크기에 따른 기준값
   geom(W, H) {
     const cell = Math.min(W * 0.17, H * 0.2);
+    const C3 = window.Cockpit3D;
+    if (C3 && C3.ready && C3.key === W + "x" + H) {
+      // 3D 조종석 : 3x3 칸을 계기판 맨 위 (hoodR) 보다 위, 위쪽 버튼줄 (H*0.09) 아래에 맞춤
+      //   (넓은 화면에서 아래 줄 운석/적이 계기판에 가리지 않게)
+      const bottom = H * C3.hoodR - H * 0.02, top = H * 0.09;
+      const c = Math.min(cell, (bottom - top) / 3);
+      return { W, H, cx: W / 2, cy: Math.min(H * 0.4, bottom - 1.5 * c), cell: c, dashY: H * C3.hoodR };
+    }
     return { W, H, cx: W / 2, cy: H * 0.4, cell, dashY: H * 0.8 };
   },
 
@@ -35,69 +33,12 @@ const R = {
     ctx.restore();
 
     this.drawGrid(ctx, G, S);
-    for (const o of S.objs) if (this.objDraw[o.t]) this.objDraw[o.t](ctx, G, o, S, now);
+    // 멀리 있는 것부터 (운석은 진행이 작을수록 멀다)
+    S.objs.forEach((o, i) => { if (this.objDraw[o.t]) this.objDraw[o.t](ctx, G, o, S, now, i); });
     if (this.drawGlass) this.drawGlass(ctx, G, S, now);
     this.drawReticle(ctx, G, S);
     this.drawCockpit(ctx, G, S, now);
     this.drawOverlay(ctx, G, S, now);
-  },
-
-  drawSky(ctx, G, S, now) {
-    const { W, H } = G;
-    // 좌우로 움직이면 살짝 기울고, 위아래로 움직이면 수평선이 살짝 움직인다
-    const bank = S.bank * 0.07;
-    const horizon = H * 0.56 + S.pitch * H * 0.05;
-
-    ctx.translate(W / 2, horizon);
-    ctx.rotate(bank);
-    ctx.translate(-W / 2, -horizon);
-
-    const big = W * 2;
-    const sky = ctx.createLinearGradient(0, horizon - H * 1.2, 0, horizon);
-    sky.addColorStop(0, "#0d5cc4");
-    sky.addColorStop(0.55, "#3f9be8");
-    sky.addColorStop(1, "#d6eeff");
-    ctx.fillStyle = sky;
-    ctx.fillRect(-big, horizon - H * 2, W + big * 2, H * 2);
-
-    // 해
-    const sun = ctx.createRadialGradient(W * 0.78, H * 0.16, 0, W * 0.78, H * 0.16, H * 0.35);
-    sun.addColorStop(0, "rgba(255,255,240,0.95)");
-    sun.addColorStop(0.08, "rgba(255,255,230,0.6)");
-    sun.addColorStop(1, "rgba(255,255,230,0)");
-    ctx.fillStyle = sun;
-    ctx.fillRect(-big, horizon - H * 2, W + big * 2, H * 2);
-
-    // 구름 바다 (수평선 아래)
-    const sea = ctx.createLinearGradient(0, horizon, 0, horizon + H);
-    sea.addColorStop(0, "#eef6ff");
-    sea.addColorStop(0.4, "#c9e0f5");
-    sea.addColorStop(1, "#8fb7dc");
-    ctx.fillStyle = sea;
-    ctx.fillRect(-big, horizon, W + big * 2, H * 2);
-
-    // 떠 있는 구름 : 내가 움직인 만큼 반대로 흘러감 (가까운 구름일수록 많이)
-    for (const c of this.clouds) {
-      const span = W * 1.6;
-      let x = ((c.x * span - S.camX * 0.25 * c.d * G.cell) % span + span) % span - W * 0.3;
-      const y = horizon - H * (0.08 + 0.5 * c.y) * c.d + S.camY * 0.04 * c.d * G.cell % (H * 0.5);
-      this.puff(ctx, x, y, G.cell * 0.7 * c.w * c.d, 0.45 + 0.35 * c.d);
-    }
-    // 수평선 근처 구름 띠
-    for (let i = 0; i < 9; i++) {
-      const span = W * 1.4;
-      const x = ((i / 9) * span - S.camX * 0.05 * G.cell) % span;
-      this.puff(ctx, (x + span) % span - W * 0.2, horizon + H * 0.015, G.cell * 1.3, 0.9);
-    }
-  },
-
-  puff(ctx, x, y, r, a) {
-    ctx.fillStyle = `rgba(255,255,255,${a})`;
-    ctx.beginPath();
-    ctx.ellipse(x, y, r, r * 0.32, 0, 0, Math.PI * 2);
-    ctx.ellipse(x - r * 0.45, y + r * 0.05, r * 0.5, r * 0.24, 0, 0, Math.PI * 2);
-    ctx.ellipse(x + r * 0.4, y - r * 0.1, r * 0.55, r * 0.3, 0, 0, Math.PI * 2);
-    ctx.fill();
   },
 
   // 앞유리 HUD : 3 x 3 칸
@@ -332,4 +273,3 @@ const R = {
   },
 };
 
-R.init();

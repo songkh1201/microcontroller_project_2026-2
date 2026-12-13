@@ -6,99 +6,7 @@ const FX = {
   banner: null,   // { text, color, until }
 };
 
-// 운석 : 멀리서 작게 나타나 5초 동안 커지며 다가온다
-R.objDraw.M = (ctx, G, o) => {
-  const x = o.n[0] / 100, y = o.n[1] / 100, p = o.n[2] / 100;
-  const P = R.project(G, x, y, p);
-
-  // 도착 1.5초 전부터 떨어질 칸을 붉게 표시
-  if (p > 0.7) {
-    const a = (p - 0.7) / 0.3;
-    ctx.fillStyle = `rgba(255,60,40,${0.08 + 0.2 * a})`;
-    ctx.fillRect(G.cx + (x - 0.5) * G.cell, G.cy - (y + 0.5) * G.cell, G.cell, G.cell);
-  }
-
-  // 불꽃 꼬리 (가까울수록 길게)
-  const tail = P.r * (0.6 + p);
-  const grad = ctx.createRadialGradient(P.X, P.Y, P.r * 0.4, P.X, P.Y, P.r + tail);
-  grad.addColorStop(0, "rgba(255,170,60,0.7)");
-  grad.addColorStop(1, "rgba(255,90,20,0)");
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.arc(P.X, P.Y, P.r + tail, 0, Math.PI * 2);
-  ctx.fill();
-
-  // 바위
-  const rock = ctx.createRadialGradient(P.X - P.r * 0.35, P.Y - P.r * 0.35, P.r * 0.1, P.X, P.Y, P.r);
-  rock.addColorStop(0, "#a08670");
-  rock.addColorStop(1, "#3b2c22");
-  ctx.fillStyle = rock;
-  ctx.beginPath();
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2;
-    const rr = P.r * (0.82 + 0.18 * Math.sin(i * 2.7));
-    ctx.lineTo(P.X + Math.cos(a) * rr, P.Y + Math.sin(a) * rr);
-  }
-  ctx.closePath();
-  ctx.fill();
-};
-
-// 적은 항상 같은 거리 (진행 0.45 위치) 에 떠 있다
-const ENEMY_DEPTH = 0.45;
-
-R.objDraw.E = (ctx, G, o, S, now) => {
-  const x = o.n[0] / 100, y = o.n[1] / 100, hp = o.n[2], max = o.n[3];
-  const P = R.project(G, x, y, ENEMY_DEPTH);
-  const w = G.cell * 0.9 * P.s, h = w * 0.42; // 폭 = 맞는 범위 (±0.45칸)
-  const hitGlow = FX.enemyHit > 0 ? FX.enemyHit : 0;
-
-  ctx.save();
-  ctx.translate(P.X, P.Y);
-  ctx.rotate(Math.sin(now / 600) * 0.06);
-  // 날개
-  ctx.fillStyle = hitGlow ? `rgb(${120 + 135 * hitGlow},60,60)` : "#3b4350";
-  ctx.beginPath();
-  ctx.moveTo(-w / 2, h * 0.1);
-  ctx.lineTo(0, -h * 0.25);
-  ctx.lineTo(w / 2, h * 0.1);
-  ctx.lineTo(w * 0.15, h * 0.3);
-  ctx.lineTo(-w * 0.15, h * 0.3);
-  ctx.closePath();
-  ctx.fill();
-  // 몸통
-  ctx.fillStyle = "#59616e";
-  ctx.beginPath();
-  ctx.ellipse(0, 0, w * 0.13, h * 0.45, 0, 0, Math.PI * 2);
-  ctx.fill();
-  // 조종석, 엔진 불빛
-  ctx.fillStyle = "#e4483a";
-  ctx.beginPath();
-  ctx.arc(0, -h * 0.1, w * 0.05, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = `rgba(255,120,60,${0.6 + 0.4 * Math.sin(now / 80)})`;
-  for (const s of [-1, 1]) {
-    ctx.beginPath();
-    ctx.arc(s * w * 0.3, h * 0.2, w * 0.035, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
-
-  // 몸통 폭 (맞는 범위 ±0.45칸) 을 아래에 얇게 표시
-  ctx.strokeStyle = "rgba(255,90,70,0.6)";
-  ctx.lineWidth = 2;
-  const half = w / 2;
-  ctx.beginPath();
-  ctx.moveTo(P.X - half, P.Y + h * 0.75);
-  ctx.lineTo(P.X + half, P.Y + h * 0.75);
-  ctx.stroke();
-
-  // 체력 막대
-  const bw = w * 0.9, bh = Math.max(4, h * 0.12);
-  ctx.fillStyle = "rgba(0,0,0,0.5)";
-  ctx.fillRect(P.X - bw / 2, P.Y - h * 0.9, bw, bh);
-  ctx.fillStyle = "#ff5a4a";
-  ctx.fillRect(P.X - bw / 2, P.Y - h * 0.9, (bw * hp) / max, bh);
-};
+// 운석은 art/rock.js, 적은 art/enemies.js + art/aliens.js, 레이저와 폭발은 art/effects.js 에서 다시 그린다
 
 // 내 총알 : 화면 아래 총구에서 출발해 적 거리 (진행 100%) 까지 곧장 앞으로
 R.objDraw.B = (ctx, G, o) => {
@@ -204,6 +112,7 @@ R.onEvent = (name, arg) => {
   const now = performance.now();
   if (name === "METEOR") FX.banner = { text: "⚠ 운석 접근", color: "#ff8a3a", until: now + 1500 };
   if (name === "HIT") FX.flash = 1;
+  if (name === "ENEMY" && typeof Enemies !== "undefined") Enemies.next();
   if (name === "ENEMY") FX.banner = { text: "적기 출현", color: "#ff5a5a", until: now + 1500 };
   if (name === "EHIT") FX.enemyHit = 1;
   if (name === "SMUDGE") FX.banner = { text: "앞유리가 더러워졌다! 입김을 불어 닦으세요", color: "#ffd27a", until: now + 2500 };
@@ -224,8 +133,16 @@ R.drawGlass = (ctx, G, S, now) => {
     Smudge.draw(ctx, G, Math.min(1, FX.smudge / 100));
     if (S.smudge > 0) {
       ctx.font = `bold ${G.cell * 0.14}px "Malgun Gothic", sans-serif`;
-      ctx.fillStyle = "rgba(60,40,20,0.9)";
-      ctx.fillText(`얼룩 ${S.smudge}%  —  습도 센서에 입김을 부세요`, G.cx - G.cell * 1.5, G.cy - G.cell * 1.62); // 오른쪽 위 버튼과 겹치지 않게 왼쪽 정렬
+      // 새 조종석에서는 위쪽이 버튼 줄에 가려서 계기판 바로 위 가운데로 옮김
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(0,0,0,0.55)";
+      ctx.strokeText(`얼룩 ${S.smudge}%  —  습도 센서에 입김을 부세요`, G.cx, G.H * 0.66);
+      ctx.fillStyle = "#ffd9a0";
+      ctx.fillText(`얼룩 ${S.smudge}%  —  습도 센서에 입김을 부세요`, G.cx, G.H * 0.66);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
     }
   }
   if (FX.flash > 0) {

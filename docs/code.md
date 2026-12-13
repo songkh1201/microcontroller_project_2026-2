@@ -52,8 +52,17 @@ flowchart LR
 | `index.html`, `style.css` | 화면 틀, 버튼 |
 | `serial.js` | Web Serial 연결, 줄 나누기, 체크섬 검사, 명령 다시 보내기 |
 | `app.js` | 받은 줄 → 상태, 버튼/키보드 → 명령 |
-| `render.js` | 하늘, 구름, 3x3 HUD, 계기판, 안내 화면 |
-| `objects.js` | 운석, 적, 총알, 얼룩, 사건 효과 |
+| `render.js` | 그리기 순서, 원근 계산, 안내 화면 (READY / PAUSE / OVER) |
+| `objects.js` | 앞유리 얼룩, 사건 배너, 맞았을 때 붉은 번쩍임 |
+| `art/noise.js` | 그림용 잡음 함수 (값 잡음, fbm) |
+| `art/space.js` | 성운, 별, 행성 배경 (한 번 그려 둠), 먼지, 먼 곳 섬광 |
+| `art/cockpit.js` | 계기판 화면 3개 (레이더 / 선체 HP / 시스템), LED 등, HUD. 3D 모델이 없을 때 쓰는 코드 그림 조종석 |
+| `art/cockpit3d.js` | 3D 조종석 모델 (`art/model`) 을 three.js (`lib/`) 로 화면 비율에 맞춰 그림. 모니터 위치와 계기판 높이를 알려 줌 |
+| `art/rock.js` | 높이 지도로 칠한 바위 운석 4종 |
+| `art/enemy3d.js` | 적 3D 모델 4종 (`art/enemy`, 단계마다 하나) 을 three.js 로 그림. 움직이는 쪽으로 기울기, 가끔 구르기, 맞으면 흔들림 |
+| `art/enemies.js` | 적을 화면에 붙이고 체력 막대를 그림. 3D 모델 준비 전에 쓰는 코드 그림 전투기 2종 (랩터, 만타) |
+| `art/aliens.js` | 외계 종족 적 3종 (베스프, 마이어, 크로아) |
+| `art/effects.js` | 레이저, 적 플라스마, 폭발, 불꽃, 화면 흔들림 |
 
 ## 3. ISR 과 loop() 의 관계
 

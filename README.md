@@ -76,3 +76,11 @@ VS Code 라면 PlatformIO 아래쪽 막대의 → (Upload) 버튼을 눌러도 �
 | 얼룩이 안 지워짐 | 습도 값이 화면에 나오는지 (A1 배선), 입김을 센서 가까이 2~4초 |
 | 서보가 떨리거나 UNO 가 재부팅 | 서보/모터 전원이 어댑터인지, GND 공통인지 |
 | 화면 위 "UNO 가 거절" 알림 | 지금 상태에서 할 수 없는 명령 (예: 비행 중 시작). 통신 기록에서 ERR 코드 확인 |
+
+## 그림 출처
+
+- 배경 사진: 암흑 성운 Dobashi 4173 '빛과 어둠' (허블 우주 망원경) — ESA/Hubble & NASA, CC BY 4.0 ([esahubble.org/images/potw1434a](https://esahubble.org/images/potw1434a/)). 자세한 내용은 `pc/art/img/CREDITS.md`.
+- 행성 사진: NASA '블루 마블' 서반구 지구 — 퍼블릭 도메인 ([위키미디어 커먼스](https://commons.wikimedia.org/wiki/File:Earth_Western_Hemisphere_transparent_background.png)).
+- 조종석 3D 모델: "Spacefighter Cockpit (Wasp Interdictor)" — Comrade1280, CC BY 4.0 ([sketchfab.com](https://sketchfab.com/3d-models/spacefighter-cockpit-wasp-interdictor-db4aa67fe1164ec088083d7dac2d273f)). three.js (MIT) 로 그림. 유리를 숨기고 큰 텍스처를 JPEG 로 줄인 것 외에는 그대로.
+- 적 3D 모델 (CC BY 4.0, Sketchfab, 약한 적 -> 강한 적 순): "Scifi Drone" — Doverlock, "Luminaris Starship" — iggy-design, "Spaceship Free 001" — Andrey Sannikov (ritordp), "ship of the aliens?" — jackzerobear159. 텍스처 크기만 줄임. 링크는 `pc/art/img/CREDITS.md`.
+- 조종석 화면 3개와 등, 운석, 효과는 모두 코드로 직접 그렸다. 적의 움직임 (기울기, 구르기, 맞으면 흔들림) 도 코드.
