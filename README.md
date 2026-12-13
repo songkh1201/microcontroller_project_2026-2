@@ -26,11 +26,11 @@ PC(Chrome) 에는 맑은 하늘을 나는 조종석 시점의 게임 화면이 �
 ## 준비물
 
 - 실습 키트: Arduino UNO, USB 케이블, 택트 스위치 4, HC-SR04, B10K 가변저항, DHT22,
-  NeoPixel Ring 16, 1채널 릴레이 모듈, SG90 서보, DC 기어드모터 + TB6612FNG, 수동 부저,
+  NeoPixel Ring 16, 1채널 릴레이 모듈, SG90 서보 2개 (둘 다 D9), DC 기어드모터 + TB6612FNG, 수동 부저,
   노란 LED 4 + 빨간 LED 2, 저항 330Ω x 4 / 220Ω x 2, 5V 3A 어댑터
 - PC: Chrome 또는 Edge (Web Serial 지원), VS Code + PlatformIO
 
-배선은 [docs/design.md 4장](docs/design.md#4-핀) 의 핀 표를 따릅니다.
+배선은 [docs/design.md 4장](docs/design.md#4-핀) 의 핀 표를 따릅니다. 부품 그림 배선도는 [docs/cirkit](docs/cirkit/README.md).
 서보, 모터 VM, 릴레이 부하는 어댑터 5V 를 쓰고 어댑터 GND 와 UNO GND 를 연결합니다.
 
 ## 업로드

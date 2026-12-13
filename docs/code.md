@@ -16,7 +16,7 @@ flowchart LR
   UNO[Arduino UNO<br/>게임 진행]
   subgraph 출력
     UNO --> NEO[NeoPixel 16 HP D6]
-    UNO --> SV[서보 화살표 D9]
+    UNO --> SV[서보 화살표 2개 D9]
     UNO --> MOT[TB6612 + DC 모터 D5]
     UNO --> RLY[릴레이 → 빨간 LED D10]
     UNO --> YL[노란 LED A2/A3]
