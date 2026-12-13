@@ -13,32 +13,23 @@
     {
       "type": "wokwi-breadboard-half",
       "id": "bb1",
-      "top": 320,
+      "top": 300,
       "left": -20,
       "attrs": {}
     },
     {
       "type": "wokwi-text",
       "id": "t_dc",
-      "top": 285,
-      "left": -340,
+      "top": 565,
+      "left": -20,
       "attrs": {
-        "text": "DC 잭 + / - (어댑터 5V 3A)\n→ 위쪽 레일"
-      }
-    },
-    {
-      "type": "wokwi-text",
-      "id": "t_uno",
-      "top": 555,
-      "left": -340,
-      "attrs": {
-        "text": "UNO 5V / GND\n→ 아래쪽 레일"
+        "text": "브레드보드 위쪽 레일 = UNO 5V / GND\n아래쪽 레일 = DC 잭 (어댑터 5V 3A) : + → 빨간 줄, - → 파란 줄\n두 GND 레일은 오른쪽 끝 점퍼 1개로 연결"
       }
     },
     {
       "type": "wokwi-pushbutton",
       "id": "btnL",
-      "top": -40,
+      "top": -60,
       "left": -340,
       "attrs": {
         "color": "yellow",
@@ -48,7 +39,7 @@
     {
       "type": "wokwi-pushbutton",
       "id": "btnR",
-      "top": 50,
+      "top": 10,
       "left": -340,
       "attrs": {
         "color": "yellow",
@@ -58,7 +49,7 @@
     {
       "type": "wokwi-pushbutton",
       "id": "fireL",
-      "top": 140,
+      "top": 80,
       "left": -340,
       "attrs": {
         "color": "red",
@@ -68,7 +59,7 @@
     {
       "type": "wokwi-pushbutton",
       "id": "fireR",
-      "top": 230,
+      "top": 150,
       "left": -340,
       "attrs": {
         "color": "red",
@@ -78,135 +69,45 @@
     {
       "type": "wokwi-hc-sr04",
       "id": "sonar",
-      "top": -250,
+      "top": -290,
       "left": -60,
       "attrs": {}
     },
     {
-      "type": "wokwi-potentiometer",
-      "id": "pot",
-      "top": -230,
-      "left": 150,
-      "attrs": {}
-    },
-    {
-      "type": "wokwi-dht22",
-      "id": "dht",
-      "top": -270,
+      "type": "wokwi-buzzer",
+      "id": "bz",
+      "top": -215,
       "left": 250,
       "attrs": {}
     },
     {
       "type": "wokwi-relay-module",
       "id": "relay",
-      "top": -40,
-      "left": 450,
+      "top": -60,
+      "left": 540,
       "attrs": {}
     },
     {
       "type": "wokwi-servo",
       "id": "servo",
-      "top": 100,
-      "left": 450,
+      "top": 80,
+      "left": 560,
       "attrs": {}
     },
     {
       "type": "wokwi-led-ring",
       "id": "ring",
-      "top": 230,
-      "left": 470,
+      "top": 290,
+      "left": 610,
       "attrs": {
         "pixels": "16"
       }
     },
     {
-      "type": "wokwi-buzzer",
-      "id": "bz",
-      "top": 440,
-      "left": 440,
-      "attrs": {}
-    },
-    {
-      "type": "wokwi-led",
-      "id": "ly0",
-      "top": 440,
-      "left": -310,
-      "attrs": {
-        "color": "yellow"
-      }
-    },
-    {
-      "type": "wokwi-resistor",
-      "id": "ry0",
-      "top": 400,
-      "left": -330,
-      "attrs": {
-        "value": "330"
-      },
-      "rotate": 90
-    },
-    {
-      "type": "wokwi-led",
-      "id": "ly1",
-      "top": 440,
-      "left": -265,
-      "attrs": {
-        "color": "yellow"
-      }
-    },
-    {
-      "type": "wokwi-resistor",
-      "id": "ry1",
-      "top": 400,
-      "left": -285,
-      "attrs": {
-        "value": "330"
-      },
-      "rotate": 90
-    },
-    {
-      "type": "wokwi-led",
-      "id": "ly2",
-      "top": 440,
-      "left": -220,
-      "attrs": {
-        "color": "yellow"
-      }
-    },
-    {
-      "type": "wokwi-resistor",
-      "id": "ry2",
-      "top": 400,
-      "left": -240,
-      "attrs": {
-        "value": "330"
-      },
-      "rotate": 90
-    },
-    {
-      "type": "wokwi-led",
-      "id": "ly3",
-      "top": 440,
-      "left": -175,
-      "attrs": {
-        "color": "yellow"
-      }
-    },
-    {
-      "type": "wokwi-resistor",
-      "id": "ry3",
-      "top": 400,
-      "left": -195,
-      "attrs": {
-        "value": "330"
-      },
-      "rotate": 90
-    },
-    {
       "type": "wokwi-led",
       "id": "lr0",
-      "top": -170,
-      "left": 660,
+      "top": -180,
+      "left": 730,
       "attrs": {
         "color": "red"
       }
@@ -214,8 +115,8 @@
     {
       "type": "wokwi-resistor",
       "id": "rr0",
-      "top": -90,
-      "left": 640,
+      "top": -96.25,
+      "left": 725.6,
       "attrs": {
         "value": "220"
       },
@@ -224,8 +125,8 @@
     {
       "type": "wokwi-led",
       "id": "lr1",
-      "top": -170,
-      "left": 710,
+      "top": -180,
+      "left": 780,
       "attrs": {
         "color": "red"
       }
@@ -233,225 +134,516 @@
     {
       "type": "wokwi-resistor",
       "id": "rr1",
-      "top": -90,
-      "left": 690,
+      "top": -96.25,
+      "left": 775.6,
       "attrs": {
         "value": "220"
       },
       "rotate": 90
     },
     {
+      "type": "wokwi-dht22",
+      "id": "dht",
+      "top": 130,
+      "left": -130,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot",
+      "top": 185,
+      "left": -230,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "ry0",
+      "top": 251.75,
+      "left": 305.6,
+      "attrs": {
+        "value": "330"
+      },
+      "rotate": 90
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ly0",
+      "top": 296,
+      "left": 320,
+      "attrs": {
+        "color": "yellow"
+      },
+      "rotate": 180
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "ry1",
+      "top": 251.75,
+      "left": 342.6,
+      "attrs": {
+        "value": "330"
+      },
+      "rotate": 90
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ly1",
+      "top": 296,
+      "left": 357,
+      "attrs": {
+        "color": "yellow"
+      },
+      "rotate": 180
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "ry2",
+      "top": 251.75,
+      "left": 379.6,
+      "attrs": {
+        "value": "330"
+      },
+      "rotate": 90
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ly2",
+      "top": 296,
+      "left": 394,
+      "attrs": {
+        "color": "yellow"
+      },
+      "rotate": 180
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "ry3",
+      "top": 251.75,
+      "left": 416.6,
+      "attrs": {
+        "value": "330"
+      },
+      "rotate": 90
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ly3",
+      "top": 296,
+      "left": 431,
+      "attrs": {
+        "color": "yellow"
+      },
+      "rotate": 180
+    },
+    {
       "type": "wokwi-text",
       "id": "t_tb",
-      "top": 400,
-      "left": 620,
+      "top": 200,
+      "left": 905,
       "attrs": {
-        "text": "TB6612 + DC 모터 (Wokwi 에 없음)\nPWMA ← D5\nVCC·STBY·AIN1 → UNO 5V 레일\nAIN2·GND → GND\nVM → 어댑터 5V 레일, AO1·AO2 → 모터"
+        "text": "TB6612 + DC 모터 (Wokwi 에 없음)\nPWMA ← D5\nVCC·STBY·AIN1 → 위쪽 레일 (UNO 5V)\nAIN2·GND → GND\nVM → 아래쪽 레일 (어댑터)\nAO1·AO2 → 모터"
       }
     }
   ],
   "connections": [
     [
       "uno:5V",
-      "bb1:bp.2",
+      "bb1:tp.14",
       "red",
-      []
+      [
+        "v58.5",
+        "h-2"
+      ]
     ],
     [
       "uno:GND.2",
-      "bb1:bn.2",
+      "bb1:tn.15",
       "black",
-      []
+      [
+        "v66.5",
+        "h-1.9"
+      ]
     ],
     [
       "bb1:tn.25",
       "bb1:bn.25",
       "black",
-      []
-    ],
-    [
-      "servo:V+",
-      "bb1:tp.22",
-      "orange",
-      []
-    ],
-    [
-      "servo:GND",
-      "bb1:tn.22",
-      "black",
-      []
-    ],
-    [
-      "ring:VCC",
-      "bb1:tp.20",
-      "orange",
-      []
-    ],
-    [
-      "ring:GND",
-      "bb1:tn.20",
-      "black",
-      []
-    ],
-    [
-      "relay:COM",
-      "bb1:tp.24",
-      "orange",
-      []
-    ],
-    [
-      "relay:VCC",
-      "bb1:bp.18",
-      "red",
-      []
-    ],
-    [
-      "relay:GND",
-      "bb1:bn.18",
-      "black",
-      []
-    ],
-    [
-      "sonar:VCC",
-      "bb1:bp.4",
-      "red",
-      []
-    ],
-    [
-      "sonar:GND",
-      "bb1:bn.4",
-      "black",
-      []
-    ],
-    [
-      "dht:VCC",
-      "bb1:bp.14",
-      "red",
-      []
-    ],
-    [
-      "dht:GND",
-      "bb1:bn.14",
-      "black",
-      []
-    ],
-    [
-      "pot:VCC",
-      "bb1:bp.10",
-      "red",
-      []
-    ],
-    [
-      "pot:GND",
-      "bb1:bn.10",
-      "black",
-      []
+      [
+        "h17.2",
+        "v174.0"
+      ]
     ],
     [
       "btnL:1.r",
       "uno:2",
       "green",
-      []
-    ],
-    [
-      "btnL:2.r",
-      "bb1:bn.1",
-      "black",
-      []
+      [
+        "h23",
+        "v-43",
+        "h486.5"
+      ]
     ],
     [
       "btnR:1.r",
       "uno:3",
       "green",
-      []
-    ],
-    [
-      "btnR:2.r",
-      "bb1:bn.3",
-      "black",
-      []
+      [
+        "h38",
+        "v-103",
+        "h462"
+      ]
     ],
     [
       "fireL:1.r",
       "uno:7",
       "green",
-      []
-    ],
-    [
-      "fireL:2.r",
-      "bb1:bn.5",
-      "black",
-      []
+      [
+        "h53",
+        "v-163",
+        "h409"
+      ]
     ],
     [
       "fireR:1.r",
       "uno:8",
       "green",
-      []
+      [
+        "h68",
+        "v-223",
+        "h378"
+      ]
     ],
     [
-      "fireR:2.r",
-      "bb1:bn.7",
+      "btnL:2.l",
+      "btnR:2.l",
       "black",
-      []
+      [
+        "h-15",
+        "v70"
+      ]
     ],
     [
-      "bz:1",
-      "bb1:bn.23",
+      "btnR:2.l",
+      "fireL:2.l",
       "black",
-      []
+      [
+        "h-15",
+        "v70"
+      ]
     ],
     [
-      "bz:2",
-      "uno:11",
-      "purple",
-      []
+      "fireL:2.l",
+      "fireR:2.l",
+      "black",
+      [
+        "h-15",
+        "v70"
+      ]
     ],
     [
-      "sonar:ECHO",
-      "uno:4",
-      "blue",
-      []
+      "fireR:2.l",
+      "bb1:tn.1",
+      "black",
+      [
+        "h-15",
+        "v163",
+        "h369"
+      ]
     ],
     [
       "sonar:TRIG",
       "uno:12",
       "blue",
-      []
+      [
+        "v75.5",
+        "h113.2"
+      ]
     ],
     [
-      "pot:SIG",
-      "uno:A0",
+      "sonar:ECHO",
+      "uno:4",
       "blue",
-      []
+      [
+        "v65.5",
+        "h186.2"
+      ]
     ],
     [
-      "dht:SDA",
-      "uno:A1",
-      "blue",
-      []
+      "sonar:GND",
+      "uno:GND.1",
+      "black",
+      [
+        "v85.5",
+        "h74.2"
+      ]
     ],
     [
-      "ring:DIN",
-      "uno:6",
-      "blue",
-      []
+      "sonar:VCC",
+      "bb1:tp.1",
+      "red",
+      [
+        "v45.5",
+        "h-391.3",
+        "v462.3"
+      ]
     ],
     [
-      "servo:PWM",
-      "uno:9",
-      "blue",
-      []
+      "bz:2",
+      "uno:11",
+      "purple",
+      [
+        "v31",
+        "h-143"
+      ]
+    ],
+    [
+      "bz:1",
+      "relay:GND",
+      "black",
+      [
+        "v-14",
+        "h227",
+        "v114"
+      ]
     ],
     [
       "relay:IN",
       "uno:10",
       "blue",
+      [
+        "h-55",
+        "v-18.4",
+        "h-331.5"
+      ]
+    ],
+    [
+      "relay:VCC",
+      "bb1:bp.20",
+      "red",
+      [
+        "h-25",
+        "v496",
+        "h-289.8"
+      ]
+    ],
+    [
+      "relay:GND",
+      "bb1:bn.20",
+      "black",
+      [
+        "h-36",
+        "v556",
+        "h-278.8"
+      ]
+    ],
+    [
+      "relay:COM",
+      "bb1:bp.22",
+      "orange",
+      [
+        "h11",
+        "v55",
+        "h-135",
+        "v445",
+        "h-276"
+      ]
+    ],
+    [
+      "rr0:1",
+      "lr0:A",
+      "orange",
       []
     ],
     [
-      "ry0:1",
+      "relay:NO",
+      "rr0:2",
+      "orange",
+      [
+        "h101.0"
+      ]
+    ],
+    [
+      "lr0:C",
+      "bb1:bn.21",
+      "black",
+      [
+        "v133",
+        "h125",
+        "v540",
+        "h-625.6"
+      ]
+    ],
+    [
+      "rr1:1",
+      "lr1:A",
+      "orange",
+      []
+    ],
+    [
+      "relay:NO",
+      "rr1:2",
+      "orange",
+      [
+        "h151.0"
+      ]
+    ],
+    [
+      "lr1:C",
+      "bb1:bn.21",
+      "black",
+      [
+        "v127",
+        "h83",
+        "v552",
+        "h-633.6"
+      ]
+    ],
+    [
+      "servo:PWM",
+      "uno:9",
+      "blue",
+      [
+        "h-65",
+        "v-179",
+        "h-332"
+      ]
+    ],
+    [
+      "servo:GND",
+      "bb1:bn.22",
+      "black",
+      [
+        "h-12",
+        "v385",
+        "h-294"
+      ]
+    ],
+    [
+      "servo:V+",
+      "bb1:bp.21",
+      "orange",
+      [
+        "h-6",
+        "v322.5",
+        "h-309.6"
+      ]
+    ],
+    [
+      "ring:VCC",
+      "bb1:bp.24",
+      "orange",
+      [
+        "v35",
+        "h-402.8"
+      ]
+    ],
+    [
+      "ring:GND",
+      "bb1:bn.24",
+      "black",
+      [
+        "v62",
+        "h-393.2"
+      ]
+    ],
+    [
+      "ring:DIN",
+      "uno:6",
+      "blue",
+      [
+        "v47",
+        "h154.4",
+        "v-440",
+        "h-365",
+        "v-70",
+        "h-276.5"
+      ]
+    ],
+    [
+      "dht:SDA",
+      "uno:A1",
+      "blue",
+      [
+        "v-34.9",
+        "h323.0"
+      ]
+    ],
+    [
+      "pot:SIG",
+      "uno:A0",
+      "blue",
+      [
+        "v-33.5",
+        "h399"
+      ]
+    ],
+    [
+      "dht:VCC",
+      "bb1:tp.3",
+      "red",
+      [
+        "v50.1",
+        "h148.2"
+      ]
+    ],
+    [
+      "dht:GND",
+      "bb1:tn.4",
+      "black",
+      [
+        "v45.1",
+        "h36.2",
+        "v40",
+        "h92.8"
+      ]
+    ],
+    [
+      "pot:VCC",
+      "bb1:tp.5",
+      "red",
+      [
+        "v31.5",
+        "h233.4"
+      ]
+    ],
+    [
+      "pot:GND",
+      "bb1:tn.6",
+      "black",
+      [
+        "v46.5",
+        "h141",
+        "v35",
+        "h131.6"
+      ]
+    ],
+    [
       "uno:A2",
+      "ry0:1",
+      "yellow",
+      [
+        "v20.5",
+        "h108.0"
+      ]
+    ],
+    [
+      "ry0:1",
+      "ry1:1",
+      "yellow",
+      []
+    ],
+    [
+      "uno:A3",
+      "ry2:1",
+      "yellow",
+      [
+        "v13.5",
+        "h172.5"
+      ]
+    ],
+    [
+      "ry2:1",
+      "ry3:1",
       "yellow",
       []
     ],
@@ -463,15 +655,13 @@
     ],
     [
       "ly0:C",
-      "bb1:bn.9",
+      "bb1:tn.24",
       "black",
-      []
-    ],
-    [
-      "ry1:1",
-      "uno:A2",
-      "yellow",
-      []
+      [
+        "h8",
+        "v56",
+        "h-79.8"
+      ]
     ],
     [
       "ry1:2",
@@ -481,15 +671,13 @@
     ],
     [
       "ly1:C",
-      "bb1:bn.11",
+      "bb1:tn.23",
       "black",
-      []
-    ],
-    [
-      "ry2:1",
-      "uno:A3",
-      "yellow",
-      []
+      [
+        "h8",
+        "v62",
+        "h-126.4"
+      ]
     ],
     [
       "ry2:2",
@@ -499,15 +687,13 @@
     ],
     [
       "ly2:C",
-      "bb1:bn.13",
+      "bb1:tn.22",
       "black",
-      []
-    ],
-    [
-      "ry3:1",
-      "uno:A3",
-      "yellow",
-      []
+      [
+        "h8",
+        "v68",
+        "h-173"
+      ]
     ],
     [
       "ry3:2",
@@ -517,45 +703,13 @@
     ],
     [
       "ly3:C",
-      "bb1:bn.15",
+      "bb1:tn.21",
       "black",
-      []
-    ],
-    [
-      "relay:NO",
-      "rr0:1",
-      "orange",
-      []
-    ],
-    [
-      "rr0:2",
-      "lr0:A",
-      "orange",
-      []
-    ],
-    [
-      "lr0:C",
-      "bb1:tn.16",
-      "black",
-      []
-    ],
-    [
-      "relay:NO",
-      "rr1:1",
-      "orange",
-      []
-    ],
-    [
-      "rr1:2",
-      "lr1:A",
-      "orange",
-      []
-    ],
-    [
-      "lr1:C",
-      "bb1:tn.17",
-      "black",
-      []
+      [
+        "h8",
+        "v74",
+        "h-219.6"
+      ]
     ]
   ],
   "dependencies": {}
