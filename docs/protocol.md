@@ -38,6 +38,7 @@ UNO 가 받는 한 줄은 `$` 와 `*HH` 를 포함해 40글자까지.
 | `RESUME` | 없음 | PAUSE | `$OK,RESUME` |
 | `RESET` | 없음 | 언제나 | `$OK,RESET` (READY 로) |
 | `SMUDGE` | 없음 | PLAY | `$OK,SMUDGE` + `$E,SMUDGE,100` (시연용: 얼룩 바로 만들기) |
+| `BEEP` | `1` 또는 `2` | 언제나 | `$OK,BEEP` (시연용: 부저 소리 듣기. 1 = 운석 삑삑, 2 = 적 사이렌) |
 | `STREAM` | `0` 또는 `1` | 언제나 | `$OK,STREAM` (상태 줄 보내기 끄기/켜기) |
 
 ## 4. UNO → PC

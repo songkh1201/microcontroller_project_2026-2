@@ -28,10 +28,11 @@ struct Meteor
 static Meteor met[MAX_METEOR];
 static int32_t meteorWait; // 다음 운석까지 남은 시간 (ms)
 
-// 난이도가 높을수록 자주 : 난이도 1 은 5.8~7.3초, 5 는 3~4.5초 간격
+// 난이도가 높을수록 자주 : 난이도 1 은 9.1~11.1초, 5 는 5.5~7.5초 간격
+// (처음엔 1 이 5.8~7.3초, 5 가 3~4.5초였는데 1단계도 너무 어려워서 약 1.6배로 늘림)
 static int32_t meteorGap()
 {
-    return 6500L - g.diff * 700L + random(0, 1500);
+    return 10000L - g.diff * 900L + random(0, 2000);
 }
 
 // 3 x 3 중 한 칸 (-1, 0, +1 칸)
@@ -290,7 +291,7 @@ void game_reset()
 
     en.on = false;
     kills = 0;
-    enemyWait = 2000; // 시작하고 2초 뒤 첫 적
+    enemyWait = 4000; // 시작하고 4초 뒤 첫 적 (처음엔 2초)
     for (uint8_t i = 0; i < MAX_SHOT; i++)
         shots[i].on = false;
     for (uint8_t i = 0; i < MAX_ESHOT; i++)

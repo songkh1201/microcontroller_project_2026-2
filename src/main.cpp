@@ -78,6 +78,13 @@ ProtoErr proto_onCommand(const char *cmd, const char *arg)
         streamOn = (arg[0] == '1');
         return ERR_NONE;
     }
+    if (strcmp(cmd, "BEEP") == 0) // 시연용 : 부저 소리 듣기 (1 = 운석, 2 = 적)
+    {
+        if (!arg || (strcmp(arg, "1") != 0 && strcmp(arg, "2") != 0))
+            return ERR_ARG;
+        buzzer_play(arg[0] == '1' ? SND_METEOR : SND_ENEMY);
+        return ERR_NONE;
+    }
     return ERR_UNKNOWN;
 }
 
