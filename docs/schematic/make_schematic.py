@@ -115,7 +115,7 @@ d.path(D['GND'],(620,840)); gnd(620,840)
 def yellow(sig,Y,name):
     route(pin[sig],cols[sig],Y,520)
     for x in (580,520):
-        res(d,x,Y,330,40,'v'); ledv(x,Y+40,40); gnd(x,Y+80)
+        res(d,x,Y,220,40,'v'); ledv(x,Y+40,40); gnd(x,Y+80)
     lab(d,360,Y+40,name)
 yellow('A2',900,'Yellow LED x2 (left)')
 yellow('A3',1040,'Yellow LED x2 (right)')

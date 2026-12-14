@@ -30,7 +30,7 @@ PC(Chrome) 에는 우주를 나는 조종석 시점의 게임 화면이 보입�
 
 - 실습 키트: Arduino UNO, USB 케이블, 택트 스위치 4, HC-SR04, B10K 가변저항, DHT22, 조도센서 GL5528 + 10kΩ,
   NeoPixel Ring 16, 1채널 릴레이 모듈, SG90 서보 2개 (둘 다 D9), DC 기어드모터 + TB6612FNG, 수동 부저,
-  노란 LED 4 + 빨간 LED 2, 저항 330Ω x 4 / 220Ω x 2, 5V 3A 어댑터
+  노란 LED 4 + 빨간 LED 2, 저항 220Ω x 6, 10kΩ x 1, 5V 3A 어댑터
 - PC: Chrome 또는 Edge (Web Serial 지원), VS Code + PlatformIO
 
 배선은 [docs/design.md 4장](docs/design.md#4-핀) 의 핀 표를 따릅니다. 부품 그림 배선도는 [docs/cirkit](docs/cirkit/README.md).
