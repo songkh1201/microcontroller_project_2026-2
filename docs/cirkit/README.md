@@ -5,6 +5,7 @@ https://app.cirkitdesigner.com 에서 파일 > 가져오기 > 로컬 Cirkit 파�
 
 ![배선도](wiring.png)
 
+- **조도센서 GL5528 (게임기 위쪽)** : UNO 5V - GL5528 - A4 - 10kΩ - GND. 어두우면 PC 화면이 다크모드. Cirkit 에 맨 조도센서 부품이 없어서 저항 그림으로 그리고 이름표를 붙였다 (그림 안 노란 상자)
 - 브레드보드 왼쪽 레일 = UNO 5V / GND : 초음파, DHT22, 가변저항, TB6612 로직 (VCC, STBY, AIN1), 노란 LED 음극, 버튼, 부저
 - 브레드보드 오른쪽 레일 = DC 잭 (어댑터 5V 3A) : 서보 2개, NeoPixel, 릴레이 모듈 전원과 COM, 빨간 LED 음극, TB6612 VM
 - 두 레일의 GND 는 점퍼 1개로 묶는다. 어댑터 5V 는 UNO 5V 핀에 연결하지 않는다
@@ -13,5 +14,5 @@ https://app.cirkitdesigner.com 에서 파일 > 가져오기 > 로컬 Cirkit 파�
 - 릴레이 NO → 220Ω → 빨간 LED 2개. 노란 LED 는 A2, A3 → 330Ω → LED (핀 하나에 2개씩)
 - TB6612 AIN2 는 GND 고정, A01/A02 → DC 모터 (한 방향만)
 - NeoPixel 은 Cirkit 에 16개짜리가 없어서 12개 링 그림을 썼다. 실제는 16개 링, 연결 방법은 같다
-- 선 65개. 파일 안의 연결 정보로 다시 확인했다: 어댑터 5V 망과 UNO 5V 망이 따로이고, GND 는 하나로 이어져 있다
+- 선 69개 (조도센서 4개 포함). 파일 안의 연결 정보로 다시 확인했다: 어댑터 5V 망과 UNO 5V 망이 따로이고, GND 는 하나로 이어져 있다
 - 핀 배정은 `include/pins.h`, `docs/design.md` 4장과 같다
