@@ -383,7 +383,7 @@
 	<line x1="400" y1="800" x2="400" y2="800" style="stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
 	<line x1="400" y1="840" x2="400" y2="840" style="stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
 	<path d="M 400,800 L 400,802 L 393,805 L 407,811 L 393,817 L 407,823 L 393,829 L 407,835 L 400,838 L 400,840" style="fill-opacity:0;fill:rgb(0, 0, 0);stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
-	<text x="386" y="820" style="font-family:Arial;font-size:11px;text-anchor:end" dominant-baseline="middle" transform="rotate(0, 386, 820)">330 Ω</text>
+	<text x="386" y="820" style="font-family:Arial;font-size:11px;text-anchor:end" dominant-baseline="middle" transform="rotate(0, 386, 820)">220 Ω</text>
 	<line x1="400" y1="840" x2="400" y2="880" style="stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
 	<path d="M 400,867 M 392,867 L 408,867 M 400,867 L 408,852 L 392,852 L 400,867" style="fill-opacity:0;fill:rgb(0, 0, 0);stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
 	<path d="M 400,865 M 411,863 L 419,871 M 420,872 L 418,868 L 416,870 L 420,872 L 418,868" style="fill-opacity:0;fill:rgb(0, 0, 0);stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
@@ -394,7 +394,7 @@
 	<line x1="340" y1="800" x2="340" y2="800" style="stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
 	<line x1="340" y1="840" x2="340" y2="840" style="stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
 	<path d="M 340,800 L 340,802 L 333,805 L 347,811 L 333,817 L 347,823 L 333,829 L 347,835 L 340,838 L 340,840" style="fill-opacity:0;fill:rgb(0, 0, 0);stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
-	<text x="326" y="820" style="font-family:Arial;font-size:11px;text-anchor:end" dominant-baseline="middle" transform="rotate(0, 326, 820)">330 Ω</text>
+	<text x="326" y="820" style="font-family:Arial;font-size:11px;text-anchor:end" dominant-baseline="middle" transform="rotate(0, 326, 820)">220 Ω</text>
 	<line x1="340" y1="840" x2="340" y2="880" style="stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
 	<path d="M 340,867 M 332,867 L 348,867 M 340,867 L 348,852 L 332,852 L 340,867" style="fill-opacity:0;fill:rgb(0, 0, 0);stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
 	<path d="M 340,865 M 351,863 L 359,871 M 360,872 L 358,868 L 356,870 L 360,872 L 358,868" style="fill-opacity:0;fill:rgb(0, 0, 0);stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
@@ -409,7 +409,7 @@
 	<line x1="400" y1="940" x2="400" y2="940" style="stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
 	<line x1="400" y1="980" x2="400" y2="980" style="stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
 	<path d="M 400,940 L 400,942 L 393,945 L 407,951 L 393,957 L 407,963 L 393,969 L 407,975 L 400,978 L 400,980" style="fill-opacity:0;fill:rgb(0, 0, 0);stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
-	<text x="386" y="960" style="font-family:Arial;font-size:11px;text-anchor:end" dominant-baseline="middle" transform="rotate(0, 386, 960)">330 Ω</text>
+	<text x="386" y="960" style="font-family:Arial;font-size:11px;text-anchor:end" dominant-baseline="middle" transform="rotate(0, 386, 960)">220 Ω</text>
 	<line x1="400" y1="980" x2="400" y2="1020" style="stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
 	<path d="M 400,1007 M 392,1007 L 408,1007 M 400,1007 L 408,992 L 392,992 L 400,1007" style="fill-opacity:0;fill:rgb(0, 0, 0);stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
 	<path d="M 400,1005 M 411,1003 L 419,1011 M 420,1012 L 418,1008 L 416,1010 L 420,1012 L 418,1008" style="fill-opacity:0;fill:rgb(0, 0, 0);stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
@@ -420,7 +420,7 @@
 	<line x1="340" y1="940" x2="340" y2="940" style="stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
 	<line x1="340" y1="980" x2="340" y2="980" style="stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
 	<path d="M 340,940 L 340,942 L 333,945 L 347,951 L 333,957 L 347,963 L 333,969 L 347,975 L 340,978 L 340,980" style="fill-opacity:0;fill:rgb(0, 0, 0);stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
-	<text x="326" y="960" style="font-family:Arial;font-size:11px;text-anchor:end" dominant-baseline="middle" transform="rotate(0, 326, 960)">330 Ω</text>
+	<text x="326" y="960" style="font-family:Arial;font-size:11px;text-anchor:end" dominant-baseline="middle" transform="rotate(0, 326, 960)">220 Ω</text>
 	<line x1="340" y1="980" x2="340" y2="1020" style="stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
 	<path d="M 340,1007 M 332,1007 L 348,1007 M 340,1007 L 348,992 L 332,992 L 340,1007" style="fill-opacity:0;fill:rgb(0, 0, 0);stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
 	<path d="M 340,1005 M 351,1003 L 359,1011 M 360,1012 L 358,1008 L 356,1010 L 360,1012 L 358,1008" style="fill-opacity:0;fill:rgb(0, 0, 0);stroke:rgb(0, 0, 0);stroke-linecap:square;stroke-width:2" />
