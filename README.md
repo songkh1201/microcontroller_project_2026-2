@@ -2,7 +2,7 @@
 
 마이크로컨트롤러응용 기말 프로젝트 (2026-2).
 PS5 DualSense 모양으로 3D 프린팅한 Arduino UNO 컨트롤러로 우주선을 조종합니다.
-PC(Chrome) 에는 맑은 하늘을 나는 조종석 시점의 게임 화면이 보입니다.
+PC(Chrome) 에는 우주를 나는 조종석 시점의 게임 화면이 보입니다.
 
 ## 기능
 
@@ -17,6 +17,8 @@ PC(Chrome) 에는 맑은 하늘을 나는 조종석 시점의 게임 화면이 �
 - 자동 다크모드: 게임기 위쪽 조도센서가 어두움을 느끼면 (밤) PC 화면이 어두워지고 SYSTEMS 에 NIGHT 표시
 - 앞유리 얼룩: 무작위로 생김, DHT22 에 입김을 불면 습도가 오른 만큼 지워짐
 - UART 양방향: UNO → PC 상태·물체·사건, PC → UNO 시작/일시정지/재시작/얼룩 명령
+
+결과보고서: [docs/report/report.pdf](docs/report/report.pdf) (블록 다이어그램 [그림](docs/report/block_diagram.png), 회로도 [docs/schematic](docs/schematic/schematic.png))
 
 자세한 내용
 
