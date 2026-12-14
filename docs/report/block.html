@@ -1,0 +1,62 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;font-family:"Malgun Gothic",sans-serif;background:#fff}
+svg text{font-family:"Malgun Gothic",sans-serif}
+</style></head><body>
+<svg width="1400" height="760" viewBox="0 0 1400 760" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0L0,5L10,10z" fill="#333"/></marker></defs>
+<text x="700" y="34" text-anchor="middle" font-size="24" font-weight="bold">Space Pad 블록 다이어그램</text>
+<!-- 입력 -->
+<rect x="20" y="60" width="330" height="560" rx="12" fill="#eef5ff" stroke="#5b8bd6"/>
+<text x="185" y="88" text-anchor="middle" font-size="18" font-weight="bold" fill="#2a5aa8">입력 (센서·스위치)</text>
+<g font-size="14">
+<rect x="40" y="105" width="290" height="50" rx="6" fill="#fff" stroke="#5b8bd6"/><text x="52" y="126">이동 버튼 2개 (D2, D3)</text><text x="52" y="145" fill="#555">외부 인터럽트 INT0 / INT1</text>
+<rect x="40" y="165" width="290" height="50" rx="6" fill="#fff" stroke="#5b8bd6"/><text x="52" y="186">총 버튼 2개 (D7, D8)</text><text x="52" y="205" fill="#555">핀 변화 인터럽트 PCINT2 / PCINT0</text>
+<rect x="40" y="225" width="290" height="50" rx="6" fill="#fff" stroke="#5b8bd6"/><text x="52" y="246">초음파 HC-SR04 (Trig D12, Echo D4)</text><text x="52" y="265" fill="#555">상하 이동, Echo 시간을 PCINT 로 측정</text>
+<rect x="40" y="285" width="290" height="50" rx="6" fill="#fff" stroke="#5b8bd6"/><text x="52" y="306">가변저항 B10K (A0)</text><text x="52" y="325" fill="#555">ADC : 난이도 1~5 / 2배속</text>
+<rect x="40" y="345" width="290" height="50" rx="6" fill="#fff" stroke="#5b8bd6"/><text x="52" y="366">조도센서 GL5528 (A4)</text><text x="52" y="385" fill="#555">ADC : 어두우면 PC 다크모드</text>
+<rect x="40" y="405" width="290" height="50" rx="6" fill="#fff" stroke="#5b8bd6"/><text x="52" y="426">온습도 DHT22 (A1)</text><text x="52" y="445" fill="#555">입김으로 앞유리 얼룩 지우기</text>
+</g>
+<!-- UNO -->
+<rect x="470" y="150" width="400" height="330" rx="14" fill="#fff7e6" stroke="#d99a2b" stroke-width="2"/>
+<text x="670" y="185" text-anchor="middle" font-size="20" font-weight="bold">Arduino UNO (ATmega328P)</text>
+<g font-size="14"><text x="490" y="218">· 게임 진행 전부 (위치, 운석, 적, 총알, HP, 점수)</text>
+<text x="490" y="243">· Timer1 : 20ms 게임 틱 인터럽트 + 서보 PWM</text>
+<text x="490" y="268">· Timer2 : 부저 주파수 (CTC)</text>
+<text x="490" y="293">· Timer0 : DC 모터 PWM (analogWrite)</text>
+<text x="490" y="318">· ADC 레지스터 직접 읽기 (A0, A4)</text>
+<text x="490" y="343">· 상태 FSM : READY → PLAY ↔ PAUSE → OVER</text>
+<text x="490" y="368">· UART 프로토콜 $본문*HH (XOR 체크섬)</text>
+<text x="490" y="393">· ISR 은 값만 저장, loop() 가 틱 처리</text></g>
+<!-- 출력 -->
+<rect x="990" y="60" width="390" height="560" rx="12" fill="#eefaf0" stroke="#4aa35a"/>
+<text x="1185" y="88" text-anchor="middle" font-size="18" font-weight="bold" fill="#2c7a3a">출력·구동장치</text>
+<g font-size="14">
+<rect x="1010" y="105" width="350" height="50" rx="6" fill="#fff" stroke="#4aa35a"/><text x="1022" y="126">NeoPixel Ring 16 (D6) ★</text><text x="1022" y="145" fill="#555">HP 표시 (초록 / 노랑 / 빨강)</text>
+<rect x="1010" y="165" width="350" height="50" rx="6" fill="#fff" stroke="#4aa35a"/><text x="1022" y="186">SG90 서보 2개 (D9) ★</text><text x="1022" y="205" fill="#555">Timer1 PWM 50Hz, 적 방향 화살표</text>
+<rect x="1010" y="225" width="350" height="50" rx="6" fill="#fff" stroke="#4aa35a"/><text x="1022" y="246">TB6612FNG + DC 모터 (D5 PWM) ★</text><text x="1022" y="265" fill="#555">HP 에 따라 프로펠러 속도</text>
+<rect x="1010" y="285" width="350" height="50" rx="6" fill="#fff" stroke="#4aa35a"/><text x="1022" y="306">릴레이 (D10) → 빨간 LED 2개 ★</text><text x="1022" y="325" fill="#555">운석 접근 경고 깜빡임</text>
+<rect x="1010" y="345" width="350" height="50" rx="6" fill="#fff" stroke="#4aa35a"/><text x="1022" y="366">노란 LED 4개 (A2, A3)</text><text x="1022" y="385" fill="#555">이동 방향 표시</text>
+<rect x="1010" y="405" width="350" height="50" rx="6" fill="#fff" stroke="#4aa35a"/><text x="1022" y="426">수동 부저 (D11)</text><text x="1022" y="445" fill="#555">Timer2 CTC : 운석·적 경고음</text>
+<text x="1022" y="480" fill="#2c7a3a">★ = 5V 3A 어댑터 전원</text>
+</g>
+<line x1="350" y1="315" x2="465" y2="315" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+<line x1="870" y1="315" x2="985" y2="315" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+<!-- PC -->
+<rect x="470" y="580" width="400" height="140" rx="14" fill="#f2eefc" stroke="#7a5bd6" stroke-width="2"/>
+<text x="670" y="612" text-anchor="middle" font-size="18" font-weight="bold">PC : Chrome (Web Serial) 조종석 화면</text>
+<g font-size="14"><text x="490" y="640">· 상태 줄·물체 줄로 3D 조종석, 운석, 적을 그림</text>
+<text x="490" y="664">· 버튼 / 키보드 → START, PAUSE, RESUME, RESET ...</text>
+<text x="490" y="688">· 체크섬 검사, 400ms 안에 답 없으면 다시 보냄</text></g>
+<line x1="640" y1="485" x2="640" y2="575" stroke="#7a5bd6" stroke-width="3" marker-end="url(#a)"/>
+<line x1="700" y1="575" x2="700" y2="485" stroke="#7a5bd6" stroke-width="3" marker-end="url(#a)"/>
+<text x="520" y="530" font-size="13" fill="#7a5bd6">상태·물체·사건</text><text x="520" y="548" font-size="13" fill="#7a5bd6">UNO → PC</text>
+<text x="712" y="530" font-size="13" fill="#7a5bd6">명령</text><text x="712" y="548" font-size="13" fill="#7a5bd6">PC → UNO</text>
+<text x="760" y="508" font-size="12" fill="#555">USB UART 115200 8N1</text>
+<!-- 전원 -->
+<rect x="20" y="645" width="400" height="95" rx="10" fill="#fff" stroke="#999" stroke-dasharray="6 4"/>
+<text x="35" y="670" font-size="15" font-weight="bold">전원</text>
+<text x="35" y="694" font-size="13">USB 5V → UNO, 센서, 노란 LED, TB6612 로직</text>
+<text x="35" y="714" font-size="13">어댑터 5V 3A → 서보, NeoPixel, 릴레이, 모터 VM</text>
+<text x="35" y="734" font-size="13">두 GND 를 연결 (두 5V 는 연결하지 않음)</text>
+</svg></body></html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>Space Pad 결과보고서</title>
+<style>
+@page { size: A4; margin: 16mm 14mm; }
+body { font-family: "Malgun Gothic", sans-serif; font-size: 10.5pt; line-height: 1.55; color: #222; }
+h1 { font-size: 22pt; margin: 0 0 4px; }
+h2 { font-size: 15pt; border-bottom: 2px solid #333; padding-bottom: 3px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 12pt; margin: 14px 0 6px; page-break-after: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; page-break-inside: auto; }
+tr { page-break-inside: avoid; }
+th, td { border: 1px solid #999; padding: 3px 6px; vertical-align: top; font-size: 9.5pt; }
+th { background: #eee; }
+code, pre { font-family: Consolas, monospace; font-size: 9pt; }
+pre { background: #f5f5f5; border: 1px solid #ddd; padding: 6px 8px; white-space: pre-wrap; page-break-inside: avoid; }
+img { max-width: 100%; }
+.cover { text-align: center; margin-top: 40px; }
+.small { color: #555; font-size: 9pt; }
+.pb { page-break-before: always; }
+.tech { font-weight: bold; color: #1a4fa0; }
+</style></head><body>
+
+<div class="cover">
+<h1>Space Pad — 우주선 조종 게임 컨트롤러</h1>
+<p>마이크로컨트롤러응용 기말 프로젝트 결과보고서 (2026-2)</p>
+<p class="small">GitHub : https://github.com/songkh1201/microcontroller_project_2026-2</p>
+</div>
+
+<h2>1. 기능 요약</h2>
+<h3>1.1 프로젝트 목적</h3>
+<p>Arduino UNO 를 게임 컨트롤러로 만들고, PC(Chrome) 에는 우주선 조종석 시점의 게임 화면을 띄운다.
+게임 규칙은 UNO 가 모두 진행하고 PC 는 UART 로 받은 상태를 그린다. 그래서 컨트롤러의 HP 링, 서보 화살표, LED, 프로펠러가
+항상 화면과 같은 상태를 보여 준다. 수업에서 배운 포트 입출력, 인터럽트, 타이머/PWM, ADC, UART, NeoPixel, 센서, 모터, 릴레이를
+하나의 게임 안에서 서로 이어지게 쓰는 것이 목표이다.</p>
+
+<h3>1.2 주요 기능</h3>
+<ul>
+<li>3 x 3 칸 앞유리, 내 비행선은 항상 가운데. 운석과 적 총알을 피하고 적을 격추한다.</li>
+<li>왼쪽 버튼 2개: 누르고 있는 동안 좌우 이동 (그쪽 노란 LED 2개 켜짐).</li>
+<li>초음파: 손 높이를 바꾼 만큼 위아래 이동 (3cm = 1칸). 좌우와 같은 속도로 부드럽게 움직임.</li>
+<li>오른쪽 버튼 2개: 왼쪽/오른쪽 날개 총. 누르고 있으면 0.5초마다 연사. 두 버튼을 함께 누르면 시작/재시작.</li>
+<li>운석: 5초 동안 다가오고 맞으면 HP -2. 다가오는 동안 릴레이로 빨간 LED 깜빡임, 나타날 때 높은 경고음 3번.</li>
+<li>적: 4단계로 점점 강해짐. 서보 2개가 화살표로 적 방향을 가리킴, 나타날 때 사이렌.</li>
+<li>NeoPixel 16칸 = HP (4 이하 빨강, 8 이하 노랑, 그 이상 초록). DC 모터 프로펠러 속도도 HP 에 따라.</li>
+<li>가변저항: 시작 전에는 난이도 1~5, 비행 중에는 절반 넘게 돌리면 2배속.</li>
+<li>조도센서: 어두우면 (밤) PC 화면 자동 다크모드.</li>
+<li>DHT22: 무작위로 앞유리에 얼룩이 생기고, 센서에 입김을 불면 습도가 오른 만큼 지워짐.</li>
+<li>UART 양방향: UNO → PC 상태·물체·사건, PC → UNO 시작/일시정지/재개/재시작/얼룩/소리 명령. 체크섬과 오류 코드.</li>
+</ul>
+
+<h3>1.3 기능별 사용 기술</h3>
+<table>
+<tr><th style="width:20%">기능</th><th style="width:22%">부품 / 핀</th><th style="width:22%">사용 기술</th><th>구현 내용</th></tr>
+<tr><td>게임 틱 (20ms)</td><td>-</td><td class="tech">타이머 인터럽트 (Timer1)</td><td>Timer1 모드 14 (Fast PWM, TOP=ICR1=39999, 분주 8) 넘침 인터럽트가 20ms 마다 틱 수를 늘림. loop() 가 쌓인 틱만큼 게임을 진행해서 늦어져도 게임 시간이 밀리지 않음.</td></tr>
+<tr><td>좌우 이동</td><td>버튼 D2, D3</td><td class="tech">외부 인터럽트 INT0/INT1, 포트 입력 (내부 풀업)</td><td>값이 바뀔 때마다 ISR 이 버튼 상태만 저장. 누르는 동안 초당 2.5칸.</td></tr>
+<tr><td>총 (좌/우)</td><td>버튼 D7, D8</td><td class="tech">핀 변화 인터럽트 PCINT2/PCINT0</td><td>누르는 순간 1발, 누르고 있으면 0.5초마다 연사. 두 버튼 동시 = 시작/재시작.</td></tr>
+<tr><td>상하 이동</td><td>HC-SR04 Trig D12, Echo D4</td><td class="tech">핀 변화 인터럽트 PCINT20, micros()</td><td>pulseIn() 대신 Echo 의 올라감/내려감을 PCINT 로 잡아 시간을 잼 (loop 가 멈추지 않음). 60ms 마다 측정, 거리 변화를 '갈 거리' 로 쌓고 매 틱 조금씩 이동.</td></tr>
+<tr><td>난이도 / 2배속</td><td>가변저항 A0</td><td class="tech">ADC (레지스터 직접)</td><td>ADMUX/ADCSRA 로 채널을 고르고 변환. 채널을 바꾼 뒤 첫 값은 버리고 4번 평균.</td></tr>
+<tr><td>자동 다크모드</td><td>조도센서 GL5528 + 10kΩ, A4</td><td class="tech">ADC, 히스테리시스</td><td>0.5초마다 읽음. 40 아래면 어두움, 60 위면 밝음 (경계에서 깜빡이지 않게). 바뀌면 <code>$E,DARK,1</code> 을 보내 PC 화면이 어두워짐.</td></tr>
+<tr><td>앞유리 얼룩</td><td>DHT22, A1</td><td class="tech">디지털 센서 (DHT 라이브러리)</td><td>얼룩이 있을 때만 2초마다 습도를 읽고, 처음 값보다 10% 오르면 완전히 지워짐.</td></tr>
+<tr><td>적 방향 화살표</td><td>SG90 서보 2개, D9</td><td class="tech">하드웨어 PWM (Timer1 OC1A, 50Hz)</td><td>OCR1A 에 펄스 폭 (1~2ms) 을 넣음. Servo 라이브러리를 쓰지 않아 NeoPixel 이 인터럽트를 막아도 떨리지 않음. 두 서보가 같은 신호를 받음.</td></tr>
+<tr><td>프로펠러</td><td>TB6612FNG + DC 모터, PWMA D5</td><td class="tech">PWM (Timer0 OC0B, analogWrite)</td><td>HP 1~16 → 듀티 30~100%. 비행 중에만 돎.</td></tr>
+<tr><td>경고음</td><td>수동 부저 D11</td><td class="tech">타이머 CTC (Timer2 OC2A 토글)</td><td>분주 128, OCR2A = 62500/f - 1. 하드웨어가 핀을 뒤집으므로 CPU 는 주파수만 바꿈. 운석 2400Hz 삑삑 3번, 적 500→1450Hz 사이렌 2번.</td></tr>
+<tr><td>HP 표시</td><td>NeoPixel Ring 16, D6</td><td class="tech">NeoPixel (Adafruit 라이브러리)</td><td>HP 칸 수만큼 켬, 색은 HP 에 따라. 밝기 40/255 로 전류를 줄임.</td></tr>
+<tr><td>운석 경고등</td><td>릴레이 모듈 D10 → 빨간 LED 2개</td><td class="tech">포트 출력, 릴레이 (어댑터 5V 부하)</td><td>운석이 다가오는 동안 약 2Hz 로 깜빡임.</td></tr>
+<tr><td>이동 방향 표시</td><td>노란 LED 4개, A2/A3</td><td class="tech">포트 출력 (아날로그 핀을 디지털 출력으로)</td><td>왼쪽 버튼을 누르는 동안 왼쪽 2개, 오른쪽은 오른쪽 2개.</td></tr>
+<tr><td>PC 연동</td><td>USB 시리얼 D0/D1</td><td class="tech">UART 115200 8N1, 직접 만든 프로토콜</td><td>60ms 마다 상태 줄과 물체 줄, 사건 줄을 보냄. PC 명령을 받아 OK/ERR 로 답함. XOR 체크섬, 오류 코드 6가지.</td></tr>
+<tr><td>게임 흐름</td><td>-</td><td class="tech">상태 기계 (FSM)</td><td>READY → PLAY ↔ PAUSE, HP 0 → OVER → READY.</td></tr>
+</table>
+<p class="small">필수 요구사항 확인: 입력 6종 (버튼, 초음파, 가변저항, 조도, DHT22), 출력·구동 6종 (NeoPixel, 서보, DC 모터, 릴레이, LED, 부저),
+기법 4가지 모두 (인터럽트, 타이머, PWM, ADC), UART 양방향 + PC 프로그램 (HTML / Web Serial).</p>
+
+<h2 class="pb">2. 블록 다이어그램</h2>
+<img src="block_diagram.png">
+
+<h2 class="pb">3. 회로도</h2>
+<h3>3.1 전체 회로도 (circuit-diagram.org)</h3>
+<p class="small">HC-SR04, DHT22, NeoPixel, TB6612, 릴레이 모듈, 서보는 편집기에 기호가 없어 핀 이름을 붙인 상자로 그렸다.
+<b>+5V</b> = UNO 5V 핀 (USB), <b>5V EXT</b> = 5V 3A 어댑터. 버튼은 내부 풀업이라 저항 없이 GND 로 연결.</p>
+<img src="../schematic/schematic.png">
+<h3>3.2 부품 배선도 (Cirkit Designer)</h3>
+<img src="../cirkit/wiring.png">
+
+<h3 class="pb">3.3 사용 핀 번호표</h3>
+<table>
+<tr><th>핀</th><th>연결</th><th>비고</th></tr>
+<tr><td>D0, D1</td><td>USB 시리얼</td><td>UART</td></tr>
+<tr><td>D2</td><td>왼쪽 이동 버튼</td><td>INT0, 내부 풀업, 누르면 LOW</td></tr>
+<tr><td>D3</td><td>오른쪽 이동 버튼</td><td>INT1</td></tr>
+<tr><td>D4</td><td>초음파 Echo</td><td>PCINT20</td></tr>
+<tr><td>D5</td><td>TB6612 PWMA</td><td>Timer0 OC0B PWM</td></tr>
+<tr><td>D6</td><td>NeoPixel DIN</td><td></td></tr>
+<tr><td>D7</td><td>왼쪽 총 버튼</td><td>PCINT23</td></tr>
+<tr><td>D8</td><td>오른쪽 총 버튼</td><td>PCINT0</td></tr>
+<tr><td>D9</td><td>서보 신호 (2개 병렬)</td><td>Timer1 OC1A</td></tr>
+<tr><td>D10</td><td>릴레이 IN</td><td>점퍼 H (HIGH = 켜짐)</td></tr>
+<tr><td>D11</td><td>수동 부저</td><td>Timer2 OC2A</td></tr>
+<tr><td>D12</td><td>초음파 Trig</td><td></td></tr>
+<tr><td>A0</td><td>가변저항 B10K</td><td>ADC</td></tr>
+<tr><td>A1</td><td>DHT22</td><td></td></tr>
+<tr><td>A2 / A3</td><td>왼쪽 / 오른쪽 노란 LED 2개씩</td><td>각 330Ω, HIGH = 켜짐</td></tr>
+<tr><td>A4</td><td>조도센서</td><td>5V - GL5528 - A4 - 10kΩ - GND</td></tr>
+<tr><td>A5, D13</td><td>남음</td><td>A5 는 난수 씨앗용</td></tr>
+</table>
+
+<h3>3.4 전원과 GND 연결</h3>
+<table>
+<tr><th>전원</th><th>연결되는 부품</th></tr>
+<tr><td>USB 5V (UNO 5V 핀)</td><td>HC-SR04, DHT22, 가변저항, 조도센서, TB6612 VCC/STBY/AIN1, 노란 LED (UNO 핀이 직접 구동)</td></tr>
+<tr><td>5V 3A 어댑터 (DC 잭)</td><td>서보 2개, NeoPixel, 릴레이 모듈 VCC 와 COM (빨간 LED 부하), TB6612 VM (모터)</td></tr>
+<tr><td>GND</td><td>어댑터 GND 와 UNO GND 를 점퍼 1개로 연결 (공통 GND). 어댑터 5V 는 UNO 5V 핀에 연결하지 않는다.</td></tr>
+</table>
+<p>TB6612: STBY, AIN1 → 5V 고정, AIN2 → GND 고정 (한 방향만 돌림). 릴레이: COM ← 어댑터 5V, NO → 220Ω → 빨간 LED (2개, 각 220Ω) → GND.</p>
+
+<h2 class="pb">4. UART 프로토콜 명세서</h2>
+<h3>4.1 통신 설정</h3>
+<table><tr><th>보율</th><th>데이터 비트</th><th>패리티</th><th>스톱 비트</th><th>문자</th></tr>
+<tr><td>115200 bps</td><td>8</td><td>없음</td><td>1</td><td>ASCII</td></tr></table>
+
+<h3>4.2 패킷 구조</h3>
+<pre>$본문*HH\n
+  $   : 시작 글자
+  본문 : 쉼표로 나눈 필드. 첫 필드가 종류 (명령 이름)
+  *HH : 본문 글자를 모두 XOR 한 값 (16진수 2자리, 대문자)
+  \n  : 끝 (\r\n 도 허용, \r 무시)
+예) $PING*10     $S,P,3,1,7,120,0,452,2,15,0,500,0*HH</pre>
+<p>PC → UNO 명령은 <code>*HH</code> 를 빼도 받는다 (시리얼 모니터에서 손으로 칠 수 있게). <code>*HH</code> 가 있으면 반드시 맞아야 한다.
+UNO → PC 는 항상 <code>*HH</code> 를 붙인다. UNO 가 받는 한 줄은 40글자까지.</p>
+
+<h3>4.3 PC → UNO 명령과 응답</h3>
+<table>
+<tr><th>명령</th><th>인자</th><th>할 수 있는 상태</th><th>응답</th></tr>
+<tr><td>PING</td><td>-</td><td>언제나</td><td>$PONG</td></tr>
+<tr><td>START</td><td>-</td><td>READY</td><td>$OK,START + $E,START</td></tr>
+<tr><td>PAUSE</td><td>-</td><td>PLAY</td><td>$OK,PAUSE (게임 멈춤, 출력 장치 꺼짐)</td></tr>
+<tr><td>RESUME</td><td>-</td><td>PAUSE</td><td>$OK,RESUME</td></tr>
+<tr><td>RESET</td><td>-</td><td>언제나</td><td>$OK,RESET (READY 로)</td></tr>
+<tr><td>SMUDGE</td><td>-</td><td>PLAY</td><td>$OK,SMUDGE + $E,SMUDGE,100 (시연용 얼룩)</td></tr>
+<tr><td>BEEP</td><td>1 또는 2</td><td>언제나</td><td>$OK,BEEP (시연용 부저: 1 운석, 2 적)</td></tr>
+<tr><td>STREAM</td><td>0 또는 1</td><td>언제나</td><td>$OK,STREAM (상태 줄 끄기/켜기)</td></tr>
+</table>
+
+<h3>4.4 UNO → PC 데이터</h3>
+<table>
+<tr><th>줄</th><th>형식</th><th>내용</th></tr>
+<tr><td>시작 인사</td><td>$HELLO,SPACEPAD,1</td><td>켜질 때 한 번</td></tr>
+<tr><td>상태 줄 (60ms)</td><td>$S,상태,난이도,배속,HP,점수,얼룩,습도,버튼,이동X,이동Y,밝기,어두움</td><td>상태 R/P/Z/G (대기/비행/일시정지/게임오버), 습도 x10 (모르면 -1), 버튼 비트합 (1 왼이동, 2 오른이동, 4 왼총, 8 오른총), 밝기 0~1023, 어두움 0/1</td></tr>
+<tr><td>물체 줄 (60ms)</td><td>$O,물체,물체,...</td><td>운석 M:x:y:진행, 적 E:x:y:체력:최대:단계, 내 총알 B:x:y:진행, 적 총알 b:x:y:쏜x:쏜y:진행 (위치는 나 기준 1/100칸)</td></tr>
+<tr><td>사건</td><td>$E,이름[,값]</td><td>START, METEOR, HIT, ENEMY, EHIT, EDOWN, SMUDGE, CLEAN, SPEED, OVER, DARK</td></tr>
+<tr><td>응답</td><td>$OK,명령 / $ERR,코드,명령</td><td>명령마다 하나</td></tr>
+</table>
+
+<h3>4.5 오류 처리</h3>
+<table>
+<tr><th>코드</th><th>뜻</th><th>UNO 동작</th></tr>
+<tr><td>1</td><td>*HH 가 맞지 않음</td><td>실행하지 않고 $ERR,1,본문</td></tr>
+<tr><td>2</td><td>모르는 명령</td><td>$ERR,2,명령</td></tr>
+<tr><td>3</td><td>인자가 잘못됨</td><td>$ERR,3,명령</td></tr>
+<tr><td>4</td><td>지금 상태에서 할 수 없음</td><td>$ERR,4,명령</td></tr>
+<tr><td>5</td><td>줄이 40글자보다 김</td><td>\n 까지 버리고 $ERR,5,LINE</td></tr>
+<tr><td>6</td><td>$ 로 시작하지 않음</td><td>$ERR,6,$</td></tr>
+</table>
+<p>PC 쪽: 모양이 틀리거나 체크섬이 틀린 줄은 버리고 "버림" 수를 센다. 명령을 보내고 400ms 안에 OK/ERR/PONG 이 없으면 다시 보낸다 (최대 3번).
+UNO 가 NeoPixel·DHT22 를 다루는 동안 인터럽트가 잠깐 막혀 글자를 놓칠 수 있기 때문이다. ERR 를 받으면 화면 위에 "UNO 가 거절" 알림을 띄운다.</p>
+
+<h2 class="pb">5. 코드 체계도</h2>
+<h3>5.1 파일과 함수 (펌웨어 src/, include/)</h3>
+<table>
+<tr><th>파일</th><th>하는 일</th><th>주요 함수</th></tr>
+<tr><td>pins.h</td><td>핀 번호</td><td></td></tr>
+<tr><td>main.cpp</td><td>setup/loop, 20ms 틱 처리, PC 명령 처리, 가변저항</td><td>onTick, proto_onCommand, readPot, checkBothFire</td></tr>
+<tr><td>timer1.cpp</td><td>Timer1: 20ms 틱 인터럽트 + 서보 PWM</td><td>timer1_begin, timer1_takeTick, timer1_setServo, ISR(TIMER1_OVF_vect)</td></tr>
+<tr><td>input.cpp</td><td>버튼 4개 인터럽트</td><td>input_begin, input_keys, ISR(INT0/INT1/PCINT0/PCINT2)</td></tr>
+<tr><td>sonar.cpp</td><td>초음파 거리, 상하 이동량</td><td>sonar_cycle, sonar_toMove, sonar_echoEdge</td></tr>
+<tr><td>pot.cpp</td><td>ADC 레지스터로 아날로그 읽기</td><td>pot_read, adc_read4</td></tr>
+<tr><td>light.cpp</td><td>조도센서, 어두움 판단 (히스테리시스)</td><td>light_tick, light_value, light_dark</td></tr>
+<tr><td>game.cpp</td><td>게임 규칙: 운석, 적, 총알, HP, 점수, PC 로 상태 보내기</td><td>game_start, game_reset, game_step, game_guns, game_movePlayer, game_sendFrames</td></tr>
+<tr><td>smudge.cpp</td><td>앞유리 얼룩, DHT22</td><td>smudge_step, smudge_tick, smudge_start</td></tr>
+<tr><td>outputs.cpp</td><td>노란 LED, 릴레이, NeoPixel, DC 모터</td><td>outputs_setYellow, outputs_meteorWarning, outputs_setHp, outputs_setPropeller</td></tr>
+<tr><td>buzzer.cpp</td><td>Timer2 로 부저 소리</td><td>buzzer_play, buzzer_tick</td></tr>
+<tr><td>protocol.cpp</td><td>UART 줄 받기/보내기, 체크섬, 오류 답</td><td>proto_poll, proto_send, proto_start/put/end</td></tr>
+</table>
+<h3>5.2 PC 프로그램 (pc/)</h3>
+<table>
+<tr><th>파일</th><th>하는 일</th></tr>
+<tr><td>index.html, style.css</td><td>화면 틀, 버튼, 다크모드</td></tr>
+<tr><td>serial.js</td><td>Web Serial 연결, 줄 나누기, 체크섬 검사, 명령 다시 보내기</td></tr>
+<tr><td>app.js</td><td>받은 줄 → 상태, 버튼/키보드 → 명령</td></tr>
+<tr><td>render.js, objects.js</td><td>그리기 순서, 원근 계산, 안내 화면, 얼룩, 사건 배너</td></tr>
+<tr><td>art/*.js</td><td>우주 배경, 3D 조종석 (three.js), 운석, 적 3D 모델, 레이저·폭발 효과, 계기판 화면</td></tr>
+</table>
+
+<h3>5.3 ISR 과 loop() 의 관계</h3>
+<pre> ISR (짧게, 값만 저장)                 loop()
+ TIMER1_OVF (20ms) → tickPending++    proto_poll()  : 받은 글자 → 명령 실행
+ INT0/INT1         → 이동 버튼 상태     while (틱이 있으면) onTick():
+ PCINT2 (D7, D4)   → 왼쪽 총, Echo 시간     input_keys() 로 버튼 상태 복사
+ PCINT0 (D8)       → 오른쪽 총              가변저항, 총 두 개 동시 확인
+                                          60ms 마다 초음파 → 갈 거리, 매 틱 조금씩 상하 이동
+                                          PLAY 면 이동, 총, game_step(20ms x 배속)
+                                          서보, LED, 릴레이, NeoPixel, 모터, 부저, 얼룩, 조도
+                                          60ms 마다 상태/물체 줄 보내기</pre>
+<ul>
+<li>ISR 안에서는 Serial 을 쓰지 않는다.</li>
+<li>ISR 과 loop 가 같이 쓰는 값은 volatile 이고, loop 에서 읽을 때 noInterrupts() 로 감싸 복사한다.</li>
+<li>틱은 쌓이므로 loop 가 잠깐 늦어도 (줄 보내기, DHT22 읽기) 게임 시간이 밀리지 않는다.</li>
+</ul>
+
+<h3>5.4 상태 전이 (FSM)</h3>
+<pre>        START 명령 / 총 버튼 두 개              HP 0
+ READY ───────────────────────────▶ PLAY ─────────────▶ OVER
+   ▲                               │  ▲                   │
+   │                       PAUSE   ▼  │ RESUME            │
+   │                              PAUSE                   │
+   └────── RESET 명령 (어느 상태든) / OVER 에서 총 버튼 두 개 ┘</pre>
+<table>
+<tr><th>상태</th><th>가변저항</th><th>출력 장치</th></tr>
+<tr><td>READY</td><td>난이도 1~5</td><td>모두 꺼짐, 서보 가운데</td></tr>
+<tr><td>PLAY</td><td>절반 이상이면 2배속</td><td>모두 동작</td></tr>
+<tr><td>PAUSE</td><td>-</td><td>노란 LED, 릴레이, 모터 꺼짐 (게임 멈춤)</td></tr>
+<tr><td>OVER</td><td>-</td><td>NeoPixel 꺼짐 (HP 0), 모터 정지</td></tr>
+</table>
+
+<h3>5.5 타이머 분담</h3>
+<table>
+<tr><th>타이머</th><th>설정</th><th>용도</th></tr>
+<tr><td>Timer0</td><td>Arduino 기본</td><td>millis(), DC 모터 PWM (D5)</td></tr>
+<tr><td>Timer1</td><td>모드 14, 분주 8, ICR1 = 39999 → 20ms</td><td>OC1A = 서보 펄스, 넘침 인터럽트 = 게임 틱</td></tr>
+<tr><td>Timer2</td><td>CTC, 분주 128, OC2A 토글</td><td>부저 주파수</td></tr>
+</table>
+<p class="small">Servo 라이브러리와 tone() 은 Timer1, Timer2 를 직접 쓰기 때문에 사용하지 않았다.</p>
+
+<h2 class="pb">6. 사용 설명서</h2>
+<h3>6.1 준비물</h3>
+<ul>
+<li>실습 키트: Arduino UNO, USB 케이블, 택트 스위치 4, HC-SR04, B10K 가변저항, DHT22, 조도센서 GL5528 + 10kΩ, NeoPixel Ring 16,
+1채널 릴레이 모듈, SG90 서보 2개, DC 기어드모터 + TB6612FNG, 수동 부저, 노란 LED 4 + 빨간 LED 2, 저항, 5V 3A 어댑터</li>
+<li>PC: Chrome 또는 Edge (Web Serial 지원), VS Code + PlatformIO</li>
+</ul>
+<h3>6.2 업로드 방법</h3>
+<ol>
+<li>저장소를 받고 VS Code 에서 폴더를 연다 (PlatformIO 확장 필요).</li>
+<li>UNO 를 USB 로 연결한다. 크롬 조종석 화면이나 시리얼 모니터가 포트를 잡고 있으면 닫는다.</li>
+<li>아래 막대의 → (Upload) 버튼, 또는 터미널에서 <code>pio run -t upload</code>.
+라이브러리 (Adafruit NeoPixel, DHT sensor library) 는 platformio.ini 에 적혀 있어 자동으로 받는다.</li>
+</ol>
+<h3>6.3 PC 프로그램 실행</h3>
+<ol>
+<li><code>pc</code> 폴더에서 <code>python -m http.server</code> 를 실행하고 Chrome 으로 <code>http://localhost:8000</code> 을 연다.</li>
+<li>오른쪽 위 [컨트롤러 연결] 을 누르고 UNO 의 COM 포트를 고른다.</li>
+<li>[통신 기록] 을 누르면 주고받는 줄을 볼 수 있다.</li>
+</ol>
+<h3>6.4 조작 순서</h3>
+<ol>
+<li>어댑터를 꽂고 USB 를 연결한다.</li>
+<li>가변저항을 돌려 난이도 (1~5) 를 고른다.</li>
+<li>총 버튼 두 개를 함께 누르거나 [시작] / Enter 로 시작한다.</li>
+<li>왼쪽 버튼으로 좌우, 초음파 위에서 손을 올리고 내려 위아래로 움직인다.</li>
+<li>붉게 표시된 칸 (운석이 떨어질 곳) 과 적 총알을 피하고, 오른쪽 버튼으로 적을 쏜다.</li>
+<li>비행 중에 가변저항을 절반 넘게 돌리면 2배속이다.</li>
+<li>앞유리가 더러워지면 DHT22 에 입김을 분다.</li>
+<li>HP 가 0 이 되면 게임 오버. 총 버튼 두 개 또는 [재시작] / R 로 처음으로.</li>
+<li>[일시정지] / P / 스페이스로 멈추고 다시 이어간다.</li>
+</ol>
+<h3>6.5 문제 해결</h3>
+<table>
+<tr><th>증상</th><th>확인할 것</th></tr>
+<tr><td>업로드 실패 (포트 액세스 거부)</td><td>크롬 조종석 화면, 시리얼 모니터를 닫고 다시</td></tr>
+<tr><td>[컨트롤러 연결] 에 포트가 없음</td><td>USB 케이블 (충전 전용 아닌지), 장치 관리자의 COM 포트</td></tr>
+<tr><td>연결은 되는데 "신호 없음"</td><td>다른 프로그램이 포트를 잡고 있는지, 업로드 직후라면 몇 초 기다리기</td></tr>
+<tr><td>서보 화살표가 반대</td><td>src/main.cpp 의 SERVO_DIR</td></tr>
+<tr><td>손을 올렸는데 아래로 감</td><td>src/sonar.cpp 의 UP_SIGN 을 -1 로</td></tr>
+<tr><td>프로펠러가 돌지 않음</td><td>어댑터 연결, TB6612 STBY/AIN1 이 5V 인지</td></tr>
+<tr><td>얼룩이 안 지워짐</td><td>화면에 습도 값이 나오는지 (A1 배선), 입김을 2~4초</td></tr>
+<tr><td>다크모드가 늘 켜지거나 안 켜짐</td><td>상태 줄의 밝기 값을 보고 src/light.cpp 의 DARK_ON/DARK_OFF 조정</td></tr>
+<tr><td>NeoPixel 이 꺼졌다 켜짐, DC 잭이 뜨거움</td><td>어댑터 5V 와 GND 가 붙은 곳 (단락), 릴레이 NO 쪽 저항, 470µF 커패시터를 NeoPixel 5V-GND 에</td></tr>
+<tr><td>화면 위 "UNO 가 거절" 알림</td><td>지금 상태에서 할 수 없는 명령. 통신 기록의 ERR 코드 확인</td></tr>
+</table>
+
+<h2>7. 참고 자료와 출처</h2>
+<ul>
+<li>ATmega328P 데이터시트 (Timer0/1/2, ADC, 외부 인터럽트, PCINT 레지스터)</li>
+<li>Adafruit NeoPixel 라이브러리, Adafruit DHT sensor library (platformio.ini)</li>
+<li>three.js (MIT) — PC 3D 조종석·적 그리기</li>
+<li>배경 사진: ESA/Hubble & NASA, 암흑 성운 Dobashi 4173 (CC BY 4.0). 지구 사진: NASA 블루 마블 (퍼블릭 도메인)</li>
+<li>조종석 3D 모델 "Spacefighter Cockpit (Wasp Interdictor)" — Comrade1280 (CC BY 4.0, Sketchfab)</li>
+<li>적 3D 모델 (CC BY 4.0, Sketchfab): Scifi Drone — Doverlock, Luminaris Starship — iggy-design, Spaceship Free 001 — Andrey Sannikov, ship of the aliens? — jackzerobear159</li>
+<li>회로도: circuit-diagram.org, 배선도: Cirkit Designer</li>
+<li>자세한 출처: pc/art/img/CREDITS.md</li>
+</ul>
+</body></html>
