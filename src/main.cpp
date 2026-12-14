@@ -138,15 +138,22 @@ static void onTick()
     if (k.right)
         dx += MOVE_PER_TICK;
 
-    // 상하 이동 : 60ms (3틱) 마다 초음파 거리 변화만큼
-    int16_t dy = 0;
+    // 상하 이동 : 60ms (3틱) 마다 초음파 거리 변화만큼 '갈 거리' 에 쌓고,
+    // 매 틱 좌우와 같은 속도 (MOVE_PER_TICK) 로 조금씩 간다.
+    // (예전엔 60ms 마다 쌓인 거리를 한 번에 옮겨서 뚝뚝 끊겨 보였다)
+    static int16_t pendY = 0;
     static uint8_t div3 = 0;
     const bool every3 = (++div3 >= 3);
     if (every3)
     {
         div3 = 0;
-        dy = sonar_toMove(sonar_cycle());
+        const int16_t m = sonar_toMove(sonar_cycle());
+        pendY = constrain(pendY + m, -PEND_Y_MAX, PEND_Y_MAX); // 너무 밀리지 않게
     }
+    if (!playing)
+        pendY = 0;
+    const int16_t dy = constrain(pendY, -MOVE_PER_TICK, MOVE_PER_TICK);
+    pendY -= dy;
 
     if (playing)
     {

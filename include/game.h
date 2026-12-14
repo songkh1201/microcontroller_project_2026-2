@@ -8,6 +8,7 @@ const int16_t CELL = 1000;
 
 // 버튼 이동 속도 : 20ms 마다 50 -> 초당 2.5칸
 const int16_t MOVE_PER_TICK = 50;
+const int16_t PEND_Y_MAX = 2000; // 상하 : 아직 못 간 거리는 2칸까지만 모아 둔다
 
 const uint8_t HP_MAX = 16;
 

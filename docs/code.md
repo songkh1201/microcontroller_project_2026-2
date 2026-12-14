@@ -75,7 +75,7 @@ flowchart LR
  INT0/INT1         → kLeft/kRight     while 틱이 있으면 onTick():
  PCINT2 (D7, D4)   → kFireL, Echo 시간    input_keys() 로 버튼 상태 복사
  PCINT0 (D8)       → kFireR               readPot, 총 두 개 확인
-                                          60ms 마다 sonar_cycle → 상하 이동
+                                          60ms 마다 sonar_cycle → 갈 거리, 매 틱 조금씩 상하 이동
                                           PLAY 면 이동, 총, game_step(20ms x 배속)
                                           서보, LED, 릴레이, NeoPixel, 모터, 부저, 얼룩
                                           60ms 마다 상태/물체 줄 보내기

@@ -14,8 +14,10 @@
 #include "pot.h"
 #include "protocol.h"
 
-const uint16_t DARK_ON = 250;  // 이보다 어두우면 다크모드
-const uint16_t DARK_OFF = 350; // 이보다 밝아지면 다크모드 끔
+// 처음엔 250 / 350 이었는데, 실제 방 (불 켬) 에서 재 보니 89 ~ 130 이라 늘 다크모드였다.
+// 불 켠 방보다 훨씬 어두울 때 (불 끈 방, 손으로 가림) 만 켜지게 낮춤
+const uint16_t DARK_ON = 40;  // 이보다 어두우면 다크모드
+const uint16_t DARK_OFF = 60; // 이보다 밝아지면 다크모드 끔
 const uint8_t READ_TICKS = 25; // 25틱 x 20ms = 0.5초마다
 
 static uint16_t value = 1023;
