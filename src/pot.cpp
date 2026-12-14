@@ -19,19 +19,26 @@ void pot_begin()
     ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1) | (1 << ADPS0);
 }
 
-static uint16_t readOnce()
+static uint16_t readOnce(uint8_t ch)
 {
-    ADMUX = (1 << REFS0) | (PIN_POT - A0); // AVcc 기준, ADC0
+    ADMUX = (1 << REFS0) | (ch & 0x07); // AVcc 기준, 채널 ch
     ADCSRA |= (1 << ADSC);
     while (ADCSRA & (1 << ADSC))
         ;
     return ADC;
 }
 
-uint16_t pot_read()
+uint16_t adc_read4(uint8_t pin)
 {
+    const uint8_t ch = pin - A0;
+    readOnce(ch); // 채널을 바꾼 직후 첫 값은 버린다 (샘플 커패시터가 덜 충전됨)
     uint16_t sum = 0;
     for (uint8_t i = 0; i < 4; i++)
-        sum += readOnce();
+        sum += readOnce(ch);
     return sum / 4;
+}
+
+uint16_t pot_read()
+{
+    return adc_read4(PIN_POT);
 }

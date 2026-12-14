@@ -22,6 +22,7 @@
 #include "buzzer.h"
 #include "pot.h"
 #include "smudge.h"
+#include "light.h"
 
 static bool streamOn = true; // 상태 줄을 계속 보낼지
 
@@ -170,6 +171,7 @@ static void onTick()
     outputs_setPropeller(playing ? g.hp : 0); // 비행 중에만 돈다
     buzzer_tick();
     smudge_tick();
+    light_tick();
 
     // 60ms 마다 PC 로 상태 보내기
     if (every3 && streamOn)
@@ -188,6 +190,7 @@ void setup()
     sonar_begin();
     pot_begin();
     smudge_begin();
+    light_begin();
     game_begin();
     proto_begin();
     timer1_begin();

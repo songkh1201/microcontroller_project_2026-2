@@ -3,6 +3,7 @@
 const S = {
   connected: false,
   st: "R", diff: 1, spd: 1, hp: 16, score: 0, smudge: 0, hum: -1, keys: 0,
+  lux: -1, dark: false, // 조도센서 밝기 0~1023, 어두우면 다크모드
   tx: null, ty: null, // 마지막으로 받은 이동 거리 (1/100칸, 10000 에서 한 바퀴)
   camX: 0, camY: 0,   // 이어 붙인 이동 거리 (칸)
   bank: 0, pitch: 0,  // 기울기 (화면 효과)
@@ -41,8 +42,9 @@ function wrapDelta(now, prev) {
 }
 
 function onState(f) {
-  // S,상태,난이도,배속,HP,점수,얼룩,습도x10,버튼,이동X,이동Y
-  if (f.length !== 11) return;
+  // S,상태,난이도,배속,HP,점수,얼룩,습도x10,버튼,이동X,이동Y,밝기,어두움
+  // (조도센서 전 펌웨어는 밝기, 어두움 없이 11개)
+  if (f.length !== 11 && f.length !== 13) return;
   S.lastRx = performance.now();
   S.st = f[1];
   S.diff = +f[2];
@@ -60,10 +62,23 @@ function onState(f) {
   }
   S.tx = tx;
   S.ty = ty;
+  if (f.length === 13) {
+    S.lux = +f[11];
+    setDark(f[12] === "1");
+  }
+}
+
+// 다크모드 : 화면 전체를 어둡게 (밤에 눈부시지 않게). 판단은 UNO 가 한다
+function setDark(on) {
+  if (on === S.dark) return;
+  S.dark = on;
+  document.body.classList.toggle("dark", on);
+  log("·", on ? "어두움 → 다크모드" : "밝음 → 일반 화면");
 }
 
 function onEvent(name, arg) {
   if (name === "START") S.camX = S.camY = 0;
+  if (name === "DARK") setDark(arg === "1");
   if (R.onEvent) R.onEvent(name, arg, S);
 }
 

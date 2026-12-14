@@ -11,6 +11,7 @@ const uint8_t PIN_FIRE_R = 8;    // 오른쪽 총   PCINT0 (PB0)
 const uint8_t PIN_TRIG = 12;     // 초음파 Trig
 const uint8_t PIN_POT = A0;      // 가변저항 (ADC0)
 const uint8_t PIN_DHT = A1;      // DHT22
+const uint8_t PIN_LDR = A4;      // 조도센서 GL5528 (ADC4). 5V - 조도센서 - A4 - 10k - GND
 
 // ── 출력 ──────────────────────────────────────────────
 const uint8_t PIN_MOTOR_PWM = 5; // TB6612 PWMA, Timer0 OC0B

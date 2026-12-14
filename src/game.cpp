@@ -5,6 +5,7 @@
          내가 오른쪽으로 dx 움직이면 물체들의 x 에서 dx 를 뺀다.
 */
 #include "game.h"
+#include "light.h"
 #include "protocol.h"
 #include "buzzer.h"
 #include "timer1.h"
@@ -400,7 +401,7 @@ static void putObj(char type, int16_t x, int16_t y)
     proto_putInt(y / 10);
 }
 
-// $S,상태,난이도,배속,HP,점수,얼룩,습도x10,버튼,이동X,이동Y
+// $S,상태,난이도,배속,HP,점수,얼룩,습도x10,버튼,이동X,이동Y,밝기,어두움
 // $O,물체,물체,...
 void game_sendFrames(uint8_t keys)
 {
@@ -425,6 +426,10 @@ void game_sendFrames(uint8_t keys)
     proto_putInt((g.travelX / 10) % 10000); // 배경 스크롤에만 쓰므로 잘라서 보냄
     proto_putChar(',');
     proto_putInt((g.travelY / 10) % 10000);
+    proto_putChar(',');
+    proto_putInt(light_value());
+    proto_putChar(',');
+    proto_putInt(light_dark() ? 1 : 0);
     proto_end();
 
     proto_start();

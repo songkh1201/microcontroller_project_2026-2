@@ -12,6 +12,7 @@ flowchart LR
     US[초음파 HC-SR04 D12/D4] --> UNO
     POT[가변저항 A0] --> UNO
     DHT[DHT22 A1] --> UNO
+    LDR[조도센서 A4 다크모드] --> UNO
   end
   UNO[Arduino UNO<br/>게임 진행]
   subgraph 출력
@@ -38,7 +39,8 @@ flowchart LR
 | `timer1.cpp` | Timer1: 20ms 틱 인터럽트 + 서보 PWM | `timer1_begin`, `timer1_takeTick`, `timer1_setServo`, `ISR(TIMER1_OVF_vect)` |
 | `input.cpp` | 버튼 4개 인터럽트 | `input_begin`, `input_keys`, `ISR(INT0/INT1/PCINT0/PCINT2)` |
 | `sonar.cpp` | 초음파 거리, 상하 이동량 | `sonar_cycle`, `sonar_toMove`, `sonar_echoEdge` |
-| `pot.cpp` | ADC 레지스터로 가변저항 읽기 | `pot_read` |
+| `pot.cpp` | ADC 레지스터로 가변저항 읽기 | `pot_read`, `adc_read4` |
+| `light.cpp` | 조도센서, 어두움 판단 (히스테리시스) | `light_tick`, `light_value`, `light_dark` |
 | `game.cpp` | 게임 규칙: 운석, 적, 총알, HP, 점수, PC 로 상태 보내기 | `game_start`, `game_reset`, `game_step`, `game_guns`, `game_movePlayer`, `game_sendFrames` |
 | `smudge.cpp` | 앞유리 얼룩, DHT22 | `smudge_step`, `smudge_tick`, `smudge_start` |
 | `outputs.cpp` | 노란 LED, 릴레이, NeoPixel, DC 모터 | `outputs_setYellow`, `outputs_meteorWarning`, `outputs_setHp`, `outputs_setPropeller` |

@@ -392,6 +392,14 @@ const Cockpit = {
     ctx.textBaseline = "top";
     ctx.fillStyle = `rgb(${T})`;
     ctx.fillText("SYSTEMS", x, r.y + r.h * 0.09);
+    // 조도센서 : 밤이면 NIGHT, 낮이면 DAY (모르면 표시 안 함)
+    if (S.lux >= 0) {
+      ctx.font = `${fs * 0.8}px Consolas, monospace`;
+      ctx.textAlign = "right";
+      ctx.fillStyle = S.dark ? "#ffd27a" : `rgba(${T},0.6)`;
+      ctx.fillText(S.dark ? "☾ NIGHT" : "DAY", r.x + r.w * 0.86, r.y + r.h * 0.1);
+      ctx.textAlign = "left";
+    }
     ctx.font = `${fs}px Consolas, monospace`;
     let y = r.y + r.h * 0.24;
     const row = (label, val, color) => {
