@@ -131,35 +131,38 @@ R.drawGlass = (ctx, G, S, now) => {
   FX.smudge = (FX.smudge || 0) + (S.smudge - (FX.smudge || 0)) * 0.05;
   if (FX.smudge > 0.5) {
     Smudge.draw(ctx, G, Math.min(1, FX.smudge / 100));
-    if (S.smudge > 0) {
-      ctx.font = `bold ${G.cell * 0.14}px "Malgun Gothic", sans-serif`;
-      // 새 조종석에서는 위쪽이 버튼 줄에 가려서 계기판 바로 위 가운데로 옮김
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = "rgba(0,0,0,0.55)";
-      ctx.strokeText(`얼룩 ${S.smudge}%  —  습도 센서에 입김을 부세요`, G.cx, G.H * 0.66);
-      ctx.fillStyle = "#ffd9a0";
-      ctx.fillText(`얼룩 ${S.smudge}%  —  습도 센서에 입김을 부세요`, G.cx, G.H * 0.66);
-      ctx.textAlign = "left";
-      ctx.textBaseline = "alphabetic";
-    }
   }
   if (FX.flash > 0) {
     ctx.fillStyle = `rgba(255,30,20,${FX.flash * 0.35})`;
     ctx.fillRect(0, 0, G.W, G.H);
     FX.flash = Math.max(0, FX.flash - 0.03);
   }
+};
+
+// 화면 가운데 글씨 (사건 배너, 얼룩 안내) : 조종석 몸체에 가려지지 않게 맨 마지막에 그린다
+//   (처음엔 drawGlass 안에서 그려서 3D 조종석 그림이 그 위를 덮었다)
+R.drawTexts = (ctx, G, S, now) => {
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  if (S.smudge > 0) {
+    ctx.font = `bold ${G.cell * 0.14}px "Malgun Gothic", sans-serif`;
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba(0,0,0,0.7)";
+    const t = `얼룩 ${S.smudge}%  —  습도 센서에 입김을 부세요`;
+    const ys = G.cy + G.cell * 1.4; // 배너 바로 위 (계기판 글씨와 겹치지 않게)
+    ctx.strokeText(t, G.cx, ys);
+    ctx.fillStyle = "#ffd9a0";
+    ctx.fillText(t, G.cx, ys);
+  }
   if (FX.banner && now < FX.banner.until) {
     ctx.font = `bold ${G.cell * 0.22}px "Malgun Gothic", sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = "rgba(0,0,0,0.5)";
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "rgba(0,0,0,0.75)";
     const y = G.cy + G.cell * 1.72; // 3x3 칸 아래, 계기판 위
     ctx.strokeText(FX.banner.text, G.cx, y);
     ctx.fillStyle = FX.banner.color;
     ctx.fillText(FX.banner.text, G.cx, y);
-    ctx.textAlign = "left";
   }
+  ctx.restore();
 };

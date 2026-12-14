@@ -39,6 +39,7 @@ const R = {
     this.drawReticle(ctx, G, S);
     this.drawCockpit(ctx, G, S, now);
     this.drawOverlay(ctx, G, S, now);
+    if (this.drawTexts) this.drawTexts(ctx, G, S, now); // 가운데 글씨는 맨 앞
   },
 
   // 앞유리 HUD : 3 x 3 칸
